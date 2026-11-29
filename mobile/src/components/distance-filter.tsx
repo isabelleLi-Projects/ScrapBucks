@@ -9,7 +9,7 @@ import { RecyclingLocations, RadiusOption} from "../../../shared/types/recycling
 import * as Location from "expo-location";
 import { BlurView } from "expo-blur";
 import Slider from "@react-native-community/slider";
-import { collectorStyles } from "@/app/(main_page)/collector_view";
+import { collectorStyles } from "@/styles/collector-styles";
 import { DEFAULT_REGION, DEFAULT_RADIUS_MILES, radiusOptions } from "../../constants";
 
 export function DistanceFilter({pendingRadius, radiusOptions, modalVisible, onOpen, onClose, onPendingRadiusChange, onApply,}: {

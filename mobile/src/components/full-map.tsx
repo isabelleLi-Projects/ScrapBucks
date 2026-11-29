@@ -1,18 +1,10 @@
 import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
 import {Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import { useState, useEffect, useRef } from "react";
-import { styles } from "../hooks/styles";
-import { Profile } from "../components/profile";
-import { distanceInMiles } from "../utils/radiusCalc"  
 import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
-import * as Location from "expo-location";
-import { BlurView } from "expo-blur";
-import Slider from "@react-native-community/slider";
-import { collectorStyles } from "@/app/(main_page)/collector_view";
-import { DEFAULT_REGION, DEFAULT_RADIUS_MILES, radiusOptions } from "../../constants";
+import { collectorStyles } from "@/styles/collector-styles";
 import { DistanceFilter, DistanceFilterPopup } from "./distance-filter";
-import { MapMarkers } from "../components/map-markers";
-import { mark } from "expo-router/build/performance/index.js";
+import { RecyclingpMarkers } from "../components/map-markers";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
 
 
@@ -184,6 +176,19 @@ export function FullMap({
     
     return (
       <MapView
+        onMarkerPress={(event) => {
+            const markerId = event.nativeEvent.id;
+        
+            const location = locations.find(
+            (item) =>
+                String(item.recycling_location_id) === markerId
+            );
+        
+            if (location) {
+                handleMarkerPress(location);
+            }
+        }}
+      
         // onMarkerPress={handleMarkerPress}
         ref={fullMapRef}
         style={collectorStyles.map}
@@ -192,12 +197,13 @@ export function FullMap({
         onPress={handleMapPress}
         // onPress={onClearSelection}
       >
-        <MapMarkers
+        <RecyclingpMarkers
           locations={locations}
           selectedLocation={selectedLocation}
           onSelectLocation={handleMarkerPress}
-          showSelectedCallout={isVisible}
+          showSelectedCallout={false}
         />
+
       </MapView>
     );
   }

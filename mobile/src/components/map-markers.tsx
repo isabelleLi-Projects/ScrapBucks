@@ -1,48 +1,12 @@
-import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
+import MapView, { Callout, Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
 import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
 import { View, Text } from "react-native";
-import { collectorStyles } from "@/app/(main_page)/collector_view";
+import { collectorStyles } from "@/styles/collector-styles";
 import { useEffect, useRef } from "react";
 import type { ComponentRef } from "react";
+import { Post } from "../../../shared/types/post";
 
-// export function MapMarkers({locations, selectedLocation, onSelectLocation, showSelectedCallout}: {
-//     locations: RecyclingLocations[]; 
-//     selectedLocation: RecyclingLocations | null;
-//     onSelectLocation: (location: RecyclingLocations) => void;
-//     showSelectedCallout: boolean
-// })
-// {
-//     return (
-//       <>
-//         {locations.map((location) => {
-//             const isSelected = selectedLocation?.recycling_location_id === location.recycling_location_id 
-//             && selectedLocation?.calrecycle_id === location.calrecycle_id;
-//             return (
-//                 <Marker
-//                     key={location.recycling_location_id ?? location.calrecycle_id}
-//                     coordinate={{
-//                         latitude: Number(location.latitude),
-//                         longitude: Number(location.longitude),
-//                     }}
-//                     onPress={() => {
-//                         console.log("Marker pressed:", location.facility_name);
-//                         onSelectLocation(location);
-//                     }}
-//                     title={location.facility_name}
-//                     description={`${location.recycle_address}, ${location.city}, ${location.zip_code}`}
-//                 // pinColor={isSelected ? "#147A8A" : "#D9534F"}       
-//                 >  
-//                     <View style={collectorStyles.markerWrapper}>
-//                         <Text style={collectorStyles.markerIcon}>♻</Text>
-//                     </View>
-//                 </Marker>
-//             );
-//         })}
-//       </>
-//     );
-// }
-
-export function MapMarkers({locations, selectedLocation, onSelectLocation, showSelectedCallout}: {
+export function RecyclingpMarkers({locations, selectedLocation, onSelectLocation, showSelectedCallout}: {
     locations: RecyclingLocations[]; 
     selectedLocation: RecyclingLocations | null;
     onSelectLocation: (location: RecyclingLocations) => void;
@@ -52,7 +16,8 @@ export function MapMarkers({locations, selectedLocation, onSelectLocation, showS
     return (
     <>
       {locations.map((location) => (
-        <LocationMarker
+        <RecyclingLocationMarkers
+          
           key={
             location.recycling_location_id ??
             location.calrecycle_id
@@ -66,7 +31,7 @@ export function MapMarkers({locations, selectedLocation, onSelectLocation, showS
     </>
   );
 }
-function LocationMarker({
+function RecyclingLocationMarkers({
     location,
     selectedLocation,
     onSelectLocation,
@@ -79,38 +44,104 @@ function LocationMarker({
   }) {
     const markerRef = useRef<ComponentRef<typeof Marker> | null>(null);
   
-    const isSelected =
-      selectedLocation?.recycling_location_id ===
-      location.recycling_location_id;
+    const currentId = location.recycling_location_id ?? location.calrecycle_id;
+    const selectedId = selectedLocation?.recycling_location_id ?? selectedLocation?.calrecycle_id;
+    // temporary fix 
+    const isSelected = selectedLocation != null && String(currentId) === String(selectedId);
   
+    // useEffect(() => {
+    //   if (!isSelected) {
+    //     return;
+    //   }
+    //   const timer = setTimeout(() => {
+    //     markerRef.current?.showCallout();
+    //   }, 300);
+  
+    //   return () => clearTimeout(timer);
+    // }, [isSelected]);
+
     useEffect(() => {
-      if (!showSelectedCallout || !isSelected) {
-        return;
-      }
-      const timer = setTimeout(() => {
-        markerRef.current?.showCallout();
-      }, 300);
-  
-      return () => clearTimeout(timer);
-    }, [showSelectedCallout, isSelected]);
+        console.log("isSelected changed:", {
+          facility: location.facility_name,
+          currentId,
+          selectedId,
+          isSelected,
+        });
+      }, [isSelected, currentId, selectedId]);
   
     return (
       <Marker
-        identifier={String(location.recycling_location_id)}
+        // hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        identifier={String(currentId)}
         ref={markerRef}
         coordinate={{
           latitude: Number(location.latitude),
           longitude: Number(location.longitude),
         }}
         // Callout
-        title={location.facility_name}
-        description={`${location.recycle_address}, ${location.city}, ${location.zip_code}`}
-        onPress={() => onSelectLocation(location)}
+        title={isSelected ? location.facility_name : undefined}
+        description={
+            isSelected
+            ? `${location.recycle_address}, ${location.city}, ${location.zip_code}`
+            : undefined
+        }
+        onPress={(e) => {
+            e.stopPropagation();
+            onSelectLocation(location);
+          }}
+        
       >
-        <Text style={collectorStyles.markerIcon}>♻</Text>
+        <Text style={collectorStyles.markerTouchArea}>
+            ♻
+        </Text>
+        {/* custom callout  */}
+        {/* {isSelected && (
+        <Callout>
+            <View>
+                <Text>{location.facility_name}</Text>
+                <Text>
+                {location.recycle_address}, {location.city}, {location.zip_code}
+                </Text>
+            </View>
+        </Callout>
+        )} */}
       </Marker>
     );
   }
+
+type PostMarkerProps = {
+    posts: Post[];
+    selectedPost: Post | null;
+    onSelectPost: (post: Post) => void;
+};
+
+export function PostMarkers({
+    posts, 
+    selectedPost,
+    onSelectPost,
+
+}: PostMarkerProps) {
+    return (
+        <>
+            {posts.filter((post) =>  post.status === 'findingDriver').map((post) => (
+                <Marker
+                    key={post.post_id}
+                    coordinate={{
+                        latitude: post.pickup_location.latitude,
+                        longitude: post.pickup_location.longitude,
+                    }}
+                    onPress={() => onSelectPost}
+                >
+                    <Text style={{ fontSize: 32 }}>
+                        ⌂
+                    </Text>
+
+                </Marker>
+            ))}
+        </>
+    )
+}
+  
 
 
 
