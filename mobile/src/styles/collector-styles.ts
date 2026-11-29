@@ -320,7 +320,7 @@ export const collectorStyles = StyleSheet.create({
       fontSize: 40,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "white",
+      //backgroundColor: "white",
     },
     
     

@@ -60,14 +60,9 @@ function RecyclingLocationMarkers({
     //   return () => clearTimeout(timer);
     // }, [isSelected]);
 
-    useEffect(() => {
-        console.log("isSelected changed:", {
-          facility: location.facility_name,
-          currentId,
-          selectedId,
-          isSelected,
-        });
-      }, [isSelected, currentId, selectedId]);
+    // useEffect(() => {
+    //     console.log("isSelected changed:", {facility: location.facility_name, currentId, selectedId, isSelected});
+    //   }, [isSelected, currentId, selectedId]);
   
     return (
       <Marker
@@ -85,14 +80,13 @@ function RecyclingLocationMarkers({
             ? `${location.recycle_address}, ${location.city}, ${location.zip_code}`
             : undefined
         }
-        onPress={(e) => {
-            e.stopPropagation();
-            onSelectLocation(location);
-          }}
+        onPress={(e) => {e.stopPropagation(); onSelectLocation(location);}}
       >
-        <Text style={collectorStyles.markerTouchArea}>
+        <View style={collectorStyles.markerTouchArea}>
+          <Text style={{ fontSize: 32 }}>
             ♻
-        </Text>
+          </Text>
+        </View>
         {/* custom callout  */}
         {/* {isSelected && (
         <Callout>
@@ -129,12 +123,16 @@ export function PostMarkers({
                         latitude: post.pickup_location.latitude,
                         longitude: post.pickup_location.longitude,
                     }}
-                    onPress={() => onSelectPost}
+                    onPress={() => {
+                      console.log("Post marker clicked:", post.post_id);
+                      onSelectPost(post);
+                    }}
                 >
+                  <View style={collectorStyles.markerTouchArea}>
                     <Text style={{ fontSize: 32 }}>
-                        ⌂
+                        📦
                     </Text>
-
+                  </View>
                 </Marker>
             ))}
         </>

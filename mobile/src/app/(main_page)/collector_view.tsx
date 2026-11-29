@@ -13,32 +13,41 @@ import {FullMap} from "../../components/full-map";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
 import { Post } from "../../../../shared/types/post";
 import { collectorStyles } from "@/styles/collector-styles";
+import { useFocusEffect } from "expo-router";
 
 
 
 
 
 export default function CollectorView() {
-  const testPost: Post = {
-    post_id: 1,
-    price: 5,
-    description: "Two bags of aluminum cans",
-    pickup_location: {
-      address_line: "123 Example Street",
-      city: "San Jose",
-      state: "CA",
-      zip_code: "95112",
-      latitude: 37.3352,
-      longitude: -121.8811,
-    },
-    pickup_notes: "Leave outside the front door",
-    time_slots: [],
-    photos: [],
-    delivery_instruction: "outside pickup",
-    post_status: "active",
-    pickup_status: "findingDriver",
-    expires_at: ""
-  };
+  const API_URL = process.env.EXPO_PUBLIC_API_URL;
+  const loadPosts = useCallback(async () => {
+    try {
+      const url = `${API_URL}/api/posts/active`;
+
+      console.log("Fetching:", url);
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch posts");
+      }
+
+      const postsFromServer: Post[] = await response.json();
+
+      console.log("Posts loaded:", postsFromServer);
+
+      setPosts(postsFromServer);
+    } catch (error) {
+      console.error("Error loading posts:", error);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadPosts();
+    }, [loadPosts])
+  );
 
   const [locations, setLocations] = useState<RecyclingLocations[]>([])
   const mapRef = useRef<MapView | null>(null);
@@ -57,10 +66,12 @@ export default function CollectorView() {
 
   const [currentMapRegion, setCurrentMapRegion] = useState<Region>(DEFAULT_REGION);
 
-  const [posts, setPosts] = useState<Post[]>([testPost]);
+  const [posts, setPosts] = useState<Post[]>([]);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const handlePostMarkerPress = useCallback((post: Post) => {
+    console.log("Selected post:", post);
     setSelectedPost(post);
+    setSelectedLocation(null);
   
     mapRef.current?.animateToRegion({
       latitude: post.pickup_location.latitude,
@@ -69,11 +80,13 @@ export default function CollectorView() {
       longitudeDelta: 0.01,
     });
   }, []);
+  const clearMapSelection = useCallback(() => {setSelectedLocation(null); setSelectedPost(null);}, []);
+  const handleLocationSelect = (location: RecyclingLocations) => {setSelectedLocation(location); setSelectedPost(null);};
+  //const handlePostSelect = (post: Post) => {setSelectedPost(post); setSelectedLocation(null);};
  
   
   useEffect(() =>{
     async function fetchLocations() {
-      const API_URL = process.env.EXPO_PUBLIC_API_URL;
       try {
         const url = `${API_URL}/recycling-locations`;
         console.log("Fetching:", url);
@@ -142,9 +155,13 @@ export default function CollectorView() {
     showNearbyLocations(DEFAULT_RADIUS_MILES);
   }, [userRegion, locations])
 
-  // useEffect(() => {
-  //   console.log("Selected location:", selectedLocation);
-  // }, [selectedLocation]);
+
+  useEffect(() => {
+    console.log("Selected location:", selectedLocation);
+  }, [selectedLocation]);
+  useEffect(() => {
+    console.log("Selected post:", selectedPost);
+  }, [selectedPost]);
 
   function fitByLocations(locationToFit: RecyclingLocations[]) {
     
@@ -254,12 +271,15 @@ export default function CollectorView() {
         mapRegion={currentMapRegion}
         locations={visibleLocations}
         selectedLocation={selectedLocation}
+        posts={posts}
+        selectedPost={selectedPost}
         selectedRadius={selectedRadius}
         pendingRadius={pendingRadius}
         radiusOptions={radiusOptions}
         modalVisible={distanceModalVisible}
-        onSelectLocation={setSelectedLocation}
-        onClearSelection={() => setSelectedLocation(null)} 
+        onSelectLocation={handleLocationSelect}
+        onSelectPost={handlePostMarkerPress}
+        onClearSelection={clearMapSelection} 
         onClose={() => setMapFullScreen(false)}
         onOpenDistanceFilter={() => {
           setPendingRadius(selectedRadius);

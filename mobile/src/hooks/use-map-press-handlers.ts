@@ -25,21 +25,35 @@ export function useMapPressHandlers(
         [onSelectLocation]
       );
 
-      const handleMapPress = useCallback(() => {
-        if (markerWasPressed.current) {
-          markerWasPressed.current = false;
-          if (markerResetTimer.current !== null) {
-            clearTimeout(markerResetTimer.current);
-            markerResetTimer.current = null;
-          }
-          return;
+    const handleMapPress = useCallback(() => {
+      if (markerWasPressed.current) {
+        markerWasPressed.current = false;
+        if (markerResetTimer.current !== null) {
+          clearTimeout(markerResetTimer.current);
+          markerResetTimer.current = null;
         }
-    
-        onClearSelection();
-      }, [onClearSelection]);
+        return;
+      }
+  
+      onClearSelection();
+    }, [onClearSelection]);
+
+    const markMarkerPressed = useCallback(() => {
+      if (markerResetTimer.current !== null) {
+        clearTimeout(markerResetTimer.current);
+      }
+
+      markerWasPressed.current = true;
+
+      markerResetTimer.current = setTimeout(() => {
+        markerWasPressed.current = false;
+        markerResetTimer.current = null;
+      }, 1000);
+    }, []);
 
   return {
     handleMarkerPress,
     handleMapPress,
+    markMarkerPressed,
   };
 }
