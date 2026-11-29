@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { use, useState } from 'react';
 import { Image, Button, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, TouchableWithoutFeedback, Keyboard, ScrollView} from 'react-native';
 import {useRouter} from "expo-router";
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useAuth } from '@/contexts/AuthContext';
+import { User } from '@/types/user';
 
 
 export default function LoginScreen() {
@@ -24,7 +26,9 @@ export default function LoginScreen() {
   
   const [selectedRole, setSelectedRole] = useState<"customer" | "collector"> ("customer");
 
-  const API_URL = "http://10.0.0.11:3000";
+  const { signIn } = useAuth();
+
+  const API_URL = process.env.EXPO_PUBLIC_API_URL;
   const router = useRouter();
 
   const handleLogin = async(): Promise<void> => {
@@ -65,14 +69,25 @@ export default function LoginScreen() {
         },
         body: JSON.stringify({email, password}),
       });
-      const userInformationData = await response.json();
-      console.log(userInformationData.message);
-      console.log(userInformationData.user)
+      const data = await response.json();
+      console.log(data.message);
+      console.log(data.user)
       
       if (!response.ok) {
-        setLoginMessage(userInformationData.message || "Login failed"); 
+        setLoginMessage(data.message || "Login failed"); 
         return;
       }
+
+      // stores the logged in user using AuthContext
+      console.log("Login data:", data);
+      const loggedInUser: User = {
+        user_id: data.user.id,
+        display_name: data.user.displayName,
+        email: data.user.email,
+        profile_photo: data.user.profile_photo ?? null,
+      };
+      signIn(loggedInUser); 
+
 
       if (selectedRole == "customer") {
         router.replace("/customer_view")

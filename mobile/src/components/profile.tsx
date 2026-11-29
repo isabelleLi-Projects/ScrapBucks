@@ -1,13 +1,37 @@
 import { Image } from "expo-image";
 import {styles} from "../hooks/styles"
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { Pressable } from "react-native";
+import { User } from "../types/user";
+import { useAuth } from "@/contexts/AuthContext";
+
+
 
 export function Profile() {
+  const router = useRouter();
+  const {user} = useAuth();
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+  const API_URL = process.env.EXPO_PUBLIC_API_URL;
+  
   return (
-   <Image style={styles.profileImage}
-      source={{
-        uri: "https://react.dev/images/docs/scientists/MK3eW3As.jpg",
+    <Pressable
+      onPress={() => {
+        console.log("Profile pressed");
+        router.push({
+          pathname: "/edit-profile",
+        });
       }}
-      accessibilityLabel="Profile photo"
-    />
+    >
+      <Image style={styles.profileImage}
+          source={
+            user?.profile_photo ? 
+            {uri: profilePhoto}
+            : require("../../assets/images/default-profile.jpg")
+          }
+          contentFit="cover"
+          accessibilityLabel="Profile photo"
+        />
+    </Pressable>
   );
 }

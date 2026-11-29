@@ -142,9 +142,9 @@ export default function CollectorView() {
     showNearbyLocations(DEFAULT_RADIUS_MILES);
   }, [userRegion, locations])
 
-  useEffect(() => {
-    console.log("Selected location:", selectedLocation);
-  }, [selectedLocation]);
+  // useEffect(() => {
+  //   console.log("Selected location:", selectedLocation);
+  // }, [selectedLocation]);
 
   function fitByLocations(locationToFit: RecyclingLocations[]) {
     

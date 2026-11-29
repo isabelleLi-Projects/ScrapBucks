@@ -3,7 +3,7 @@ import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
 import {Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import { useState, useEffect, useRef } from "react";
 import { styles } from "../hooks/styles";
-import { Profile } from "../components/profile";
+import { Profile } from "./profile";
 import { distanceInMiles } from "../utils/radiusCalc"  
 import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
 import * as Location from "expo-location";
