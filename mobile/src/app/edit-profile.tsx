@@ -3,32 +3,49 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as ImagePicker from 'expo-image-picker';
-import { Pressable, StyleSheet, View, Text, TextInput } from "react-native";
+import { Pressable, StyleSheet, View, Text, TextInput, TouchableWithoutFeedback, Keyboard, ActivityIndicator, Alert } from "react-native";
 import { Image } from "expo-image";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export default function EditProfile() {
     const router = useRouter();
-    const {user, updateUser} = useAuth();
+    const {user, updateUser, signOut} = useAuth();
 
     const [displayName, setDisplayName] = useState(user?.display_name ?? "");
     const [email, setEmail] = useState(user?.email ?? "");
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [isOpeningPicker, setIsOpeningPicker] = useState(false);
     const [saving, setSaving] = useState(false);
 
+    const hasUnsavedChanges =
+    displayName !== (user?.display_name ?? "") ||
+    email !== (user?.email ?? "") ||
+    selectedImage !== null;
+
+    const imageSource = selectedImage ? {uri: selectedImage}
+        : user?.profile_photo
+            ? {uri: user.profile_photo}
+            : require("../../assets/images/default-profile.jpg");
+
     async function chooseImage() {
+      if (isOpeningPicker) return;
+      setIsOpeningPicker(true);
+      try{
         const image = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ["images"],
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 0.8,
-          });
-        
+          mediaTypes: ["images"],
+          allowsEditing: true,
+          aspect: [1, 1],
+          quality: 0.8,
+        });
         // set the new image
         if (!image.canceled) {
             setSelectedImage(image.assets[0].uri)
         }
+      }finally{
+        setIsOpeningPicker(false);
+      }
     }
 
     async function saveProfile() {
@@ -38,8 +55,8 @@ export default function EditProfile() {
             let profilePhoto = user.profile_photo;
 
             if (selectedImage) {
-                const uploadedPhoto = await uploadImage(selectedImage); // Cloudinary upload
-                profilePhoto = uploadedPhoto.url;
+                const uploadedPhoto = await uploadImage(selectedImage); // cloudinary upload
+                profilePhoto = uploadedPhoto.url; // profilePhoto is stored on cloudinary
             }
 
             const response = await fetch(`${API_URL}/api/users/${user.user_id}/profile`, 
@@ -69,85 +86,121 @@ export default function EditProfile() {
             setSaving(false);
         }
     }
-    const imageSource = selectedImage ? {uri: selectedImage}
-        : user?.profile_photo
-            ? {uri: user.profile_photo}
-            : require("../../assets/images/default-profile.jpg");
+    async function logout() {
+      await signOut();
+      router.replace("/login")
+    }
+    
+    async function handleLogout() {
+      if (!hasUnsavedChanges) {
+        logout();
+        return;
+      }
+      Alert.alert(
+        "Unsaved changes", // title
+        "Are you sure you want to log out?", // message
+        [
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+          {
+            text: "Log out",
+            style:"destructive",
+            onPress: () => {
+              logout();
+            },
+          },
+        ]
+      );
+    }
+
 
     return (
-        <View style={editProfileStyles.Screen}>
-            <View style={editProfileStyles.Header}>
-            <Pressable onPress={() => router.back()}>
-                <Text style={editProfileStyles.BackButton}>‹</Text>
-            </Pressable>
-        
-            <Text style={editProfileStyles.HeaderText}>Edit profile</Text>
-        
-            <Pressable 
-              onPress={() => { 
-                console.log('Save pressed'); 
-                saveProfile(); 
-              }} 
-              disabled={saving}
-            >
-              <Text style={editProfileStyles.SaveText}>
-                {saving ? 'Saving...' : 'Save'}
-              </Text>
-            </Pressable>
-            </View>
-        
-            <Pressable
-            onPress={chooseImage}
-            style={editProfileStyles.PhotoSection}
-            >
-            <Image
-                source={imageSource}
-                style={editProfileStyles.ProfileImage}
-                contentFit="cover"
-            />
-        
-            <View style={editProfileStyles.CameraButton}>
-                <Text style={editProfileStyles.CameraText}>📷</Text>
-            </View>
-            </Pressable>
-        
-            <Pressable
-              onPress={chooseImage}
-              style={editProfileStyles.ChangePhotoButton}
-            >
-            <Text style={editProfileStyles.ChangePhotoText}>
-                Change photo
-            </Text>
-            </Pressable>
-        
-            <View style={editProfileStyles.Form}>
-              <Text style={editProfileStyles.Label}>Display name</Text>
-        
-              <TextInput
-                  value={displayName}
-                  onChangeText={setDisplayName}
-                  style={editProfileStyles.Input}
-              />
-        
-              <Text style={editProfileStyles.Label}>Email</Text>
-        
-              <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  style={editProfileStyles.Input}
-              />
-            </View>
-            <Pressable
-              onPress={chooseImage}
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <KeyboardAwareScrollView>
+          <View style={editProfileStyles.Screen}>
+              <View style={editProfileStyles.Header}>
+              <Pressable onPress={() => router.back()}>
+                  <Text style={editProfileStyles.BackButton}>‹</Text>
+              </Pressable>
+          
+              <Text style={editProfileStyles.HeaderText}>Edit profile</Text>
+          
+              <Pressable 
+                onPress={() => { 
+                  console.log('Save pressed'); 
+                  saveProfile(); 
+                }} 
+                disabled={saving}
+              >
+                <Text style={editProfileStyles.SaveText}>
+                  {saving ? 'Saving...' : 'Save'}
+                </Text>
+              </Pressable>
+              </View>
+          
+              <View style={editProfileStyles.PhotoSection}>
+                <Image
+                      source={imageSource}
+                      style={editProfileStyles.ProfileImage}
+                      contentFit="cover"
+                />
+              </View>
               
-            >
-            <Text style={editProfileStyles.LogOutText}>
-                Log Out
-            </Text>
-            </Pressable>
-        </View>
+              {/* <Pressable
+                onPress={chooseImage}
+                style={editProfileStyles.PhotoSection}
+              >
+                <View style={editProfileStyles.CameraButton}>
+                    <Text style={editProfileStyles.CameraText}>📷</Text>
+                </View>
+              </Pressable> */}
+          
+              <Pressable
+                onPress={chooseImage}
+                disabled={isOpeningPicker}
+                style={[
+                  editProfileStyles.ChangePhotoButton,
+                  isOpeningPicker && { opacity: 0.6 },
+                ]}
+              >
+                {isOpeningPicker ? (
+                  <ActivityIndicator size="small" color="#000" />
+                ) : (
+                  <Text style={editProfileStyles.ChangePhotoText}>Change photo</Text>
+                )}
+              </Pressable>
+          
+              <View style={editProfileStyles.Form}>
+                <Text style={editProfileStyles.Label}>Display name</Text>
+          
+                <TextInput
+                    value={displayName}
+                    onChangeText={setDisplayName}
+                    style={editProfileStyles.Input}
+                />
+          
+                <Text style={editProfileStyles.Label}>Email</Text>
+          
+                <TextInput
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    style={editProfileStyles.Input}
+                />
+              </View>
+              <Pressable
+                onPress={handleLogout}
+              >
+                <Text style={editProfileStyles.LogOutText}>
+                    Log Out
+                </Text>
+              </Pressable>
+          </View>
+        </KeyboardAwareScrollView>
+      </TouchableWithoutFeedback>
     );
     
 }
@@ -201,24 +254,24 @@ const editProfileStyles = StyleSheet.create({
       borderColor: "#FFFFFF",
     },
   
-    CameraButton: {
-      position: "absolute",
-      right: -4,
-      bottom: 2,
-      width: 42,
-      height: 42,
-      borderRadius: 21,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "#FFF4C2",
-      borderWidth: 2,
-      borderColor: "#FFFFFF",
-      elevation: 3,
-    },
+    // CameraButton: {
+    //   position: "absolute",
+    //   right: -70,
+    //   bottom: 2,
+    //   width: 42,
+    //   height: 42,
+    //   borderRadius: 21,
+    //   alignItems: "center",
+    //   justifyContent: "center",
+    //   backgroundColor: "#FFF4C2",
+    //   borderWidth: 2,
+    //   borderColor: "#FFFFFF",
+    //   elevation: 3,
+    // },
   
-    CameraText: {
-      fontSize: 19,
-    },
+    // CameraText: {
+    //   fontSize: 19,
+    // },
   
     ChangePhotoButton: {
       alignSelf: "center",

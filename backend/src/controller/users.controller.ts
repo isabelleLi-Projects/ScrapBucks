@@ -34,11 +34,13 @@ export class UserController {
       `
       UPDATE Users
       SET display_name = ?,
+          email = ?,
           profile_photo = ?
       WHERE user_id = ?
       `,
       [
         body.display_name,
+        body.email,
         body.profile_photo,
         userId,
       ],

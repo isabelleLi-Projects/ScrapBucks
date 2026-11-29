@@ -9,7 +9,7 @@ import { ResultSetHeader } from "mysql2";
 export class AuthService {
     async login(loginDataDto: LoginDataDto) {
         const [users] = await db.execute<SingleUser[]>(
-            `SELECT user_id, display_name, email, password_hash
+            `SELECT user_id, display_name, email, password_hash, profile_photo
             FROM Users
             WHERE email=?
             LIMIT 1`, 
@@ -25,7 +25,12 @@ export class AuthService {
         }
         return {
             message: 'Login successful',
-            user: {id: user.user_id, displayName: user.display_name, emai: user.email},
+            user: {
+                id: user.user_id, 
+                displayName: user.display_name, 
+                email: user.email, 
+                profile_photo: user.profile_photo,
+            },
         };
     }
     async signup(signupDataDTO: SignupDataDTO) {

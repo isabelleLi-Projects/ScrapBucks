@@ -26,7 +26,7 @@ export function Profile() {
       <Image style={styles.profileImage}
           source={
             user?.profile_photo ? 
-            {uri: profilePhoto}
+            {uri: user.profile_photo}
             : require("../../assets/images/default-profile.jpg")
           }
           contentFit="cover"
