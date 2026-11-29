@@ -14,6 +14,7 @@ import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
 import { Post } from "../../../../shared/types/post";
 import { collectorStyles } from "@/styles/collector-styles";
 import { useFocusEffect } from "expo-router";
+import { ViewTabs } from "../../components/view-tabs";
 
 
 
@@ -221,7 +222,7 @@ export default function CollectorView() {
       <Text style={collectorStyles.title}>
         Collector
       </Text>
-
+      <ScrollView showsVerticalScrollIndicator={false}>
       <DistanceFilter
         pendingRadius={pendingRadius}
         radiusOptions={radiusOptions}
@@ -303,6 +304,8 @@ export default function CollectorView() {
         Accepted Pickups
       </Text>
       <PickupList />
+      </ScrollView>
+      <ViewTabs />
     </View>
   );
 }

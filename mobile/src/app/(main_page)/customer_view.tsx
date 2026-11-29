@@ -5,6 +5,7 @@ import { Profile } from "../../components/profile"
 import { Post, PickupStatus, days } from "../../../../shared/types/post";
 import { Dropdown } from "react-native-element-dropdown";
 import { useFocusEffect, useRouter } from "expo-router";
+import { ViewTabs } from "../../components/view-tabs";
 
 //const API_URL = process.env.EXPO_PUBLIC_API_URL;
 //const API_URL = "http://localhost:3000";
@@ -114,7 +115,7 @@ useFocusEffect(
               ))
             )}
           </ScrollView>
-            
+          <ViewTabs />
         </View>
     );
 }
