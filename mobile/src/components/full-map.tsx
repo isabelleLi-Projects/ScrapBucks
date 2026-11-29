@@ -201,7 +201,7 @@ export function FullMap({
           locations={locations}
           selectedLocation={selectedLocation}
           onSelectLocation={handleMarkerPress}
-          showSelectedCallout={false}
+          showSelectedCallout={true}
         />
 
       </MapView>

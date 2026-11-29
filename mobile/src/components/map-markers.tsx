@@ -79,9 +79,9 @@ function RecyclingLocationMarkers({
           longitude: Number(location.longitude),
         }}
         // Callout
-        title={isSelected ? location.facility_name : undefined}
+        title={showSelectedCallout ? location.facility_name : undefined}
         description={
-            isSelected
+          showSelectedCallout
             ? `${location.recycle_address}, ${location.city}, ${location.zip_code}`
             : undefined
         }
@@ -89,7 +89,6 @@ function RecyclingLocationMarkers({
             e.stopPropagation();
             onSelectLocation(location);
           }}
-        
       >
         <Text style={collectorStyles.markerTouchArea}>
             ♻
@@ -123,7 +122,7 @@ export function PostMarkers({
 }: PostMarkerProps) {
     return (
         <>
-            {posts.filter((post) =>  post.status === 'findingDriver').map((post) => (
+            {posts.filter((post) =>  post.pickup_status === 'findingDriver').map((post) => (
                 <Marker
                     key={post.post_id}
                     coordinate={{

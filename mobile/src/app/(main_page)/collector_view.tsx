@@ -35,7 +35,9 @@ export default function CollectorView() {
     time_slots: [],
     photos: [],
     delivery_instruction: "outside pickup",
-    status: "findingDriver",
+    post_status: "active",
+    pickup_status: "findingDriver",
+    expires_at: ""
   };
 
   const [locations, setLocations] = useState<RecyclingLocations[]>([])
@@ -71,7 +73,7 @@ export default function CollectorView() {
   
   useEffect(() =>{
     async function fetchLocations() {
-      const API_URL = "http://10.0.0.11:3000";
+      const API_URL = process.env.EXPO_PUBLIC_API_URL;
       try {
         const url = `${API_URL}/recycling-locations`;
         console.log("Fetching:", url);
@@ -93,33 +95,42 @@ export default function CollectorView() {
   
   useEffect(() => {
     async function getUserLocation() {
+      try {
       
-      const servicesEnabled = await Location.hasServicesEnabledAsync();
+        const servicesEnabled = await Location.hasServicesEnabledAsync();
 
-      if (!servicesEnabled) {
-        console.warn('Location services are disabled on the device.');
-        return null;
-      }
+        if (!servicesEnabled) {
+          console.warn("Location services are disabled on the device.");
+          setUserRegion(DEFAULT_REGION);
+          setHasLocationPermission(false);
+          return;
+        }
 
-      const { status } = await Location.requestForegroundPermissionsAsync(); // phone's popup for location
-      if (status === "granted"){
-        setHasLocationPermission(true); 
-      }
-      if (status !== "granted"){
-        console.log("Location permission denied");
+        const { status } = await Location.requestForegroundPermissionsAsync(); // phone's popup for location
+        if (status === "granted"){
+          setHasLocationPermission(true); 
+        }
+        if (status !== "granted"){
+          console.log("Location permission denied");
+          setUserRegion(DEFAULT_REGION);
+          setHasLocationPermission(false);
+          return; 
+        }
+        const userLocation = await Location.getCurrentPositionAsync({accuracy : Location.Accuracy.Low})
+
+        // rerender the userLocation
+        setUserRegion({
+          latitude: userLocation.coords.latitude, 
+          longitude: userLocation.coords.longitude,
+          latitudeDelta: 0.05, // vertical zoom level ~3.5 miles 
+          longitudeDelta: 0.05 // horizontal zoom level ~3.5 miles 
+        });
+        
+        } catch (error) {
+        console.warn("Could not get current location:", error);
         setUserRegion(DEFAULT_REGION);
         setHasLocationPermission(false);
-        return; 
       }
-      const userLocation = await Location.getCurrentPositionAsync({accuracy : Location.Accuracy.Low})
-
-      // rerender the userLocation
-      setUserRegion({
-        latitude: userLocation.coords.latitude, 
-        longitude: userLocation.coords.longitude,
-        latitudeDelta: 0.05, // vertical zoom level ~3.5 miles 
-        longitudeDelta: 0.05 // horizontal zoom level ~3.5 miles 
-      });
     }
     getUserLocation();
   }, []);
