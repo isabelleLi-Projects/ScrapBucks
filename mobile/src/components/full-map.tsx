@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
 import { collectorStyles } from "@/styles/collector-styles";
 import { DistanceFilter, DistanceFilterPopup } from "./distance-filter";
-import { RecyclingpMarkers } from "../components/map-markers";
+import { PostMarkers, RecyclingpMarkers } from "../components/map-markers";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
+import { Post } from "../../../shared/types/post";
 
 
 export function FullMap({
@@ -13,6 +14,9 @@ export function FullMap({
     mapRegion,
     locations,
     selectedLocation,
+    posts,
+    selectedPost,
+    onSelectPost,
     selectedRadius,
     pendingRadius,
     radiusOptions,
@@ -29,6 +33,9 @@ export function FullMap({
     mapRegion: Region;
     locations: RecyclingLocations[];
     selectedLocation: RecyclingLocations | null;
+    posts: Post[];
+    selectedPost: Post | null;
+    onSelectPost: (post: Post) => void;
     selectedRadius: number;
     pendingRadius: number;
     radiusOptions: RadiusOption[];
@@ -59,6 +66,9 @@ export function FullMap({
             mapRegion={mapRegion}
             locations={locations}
             selectedLocation={selectedLocation}
+            posts={posts}
+            selectedPost={selectedPost}
+            onSelectPost={onSelectPost}
             onSelectLocation={onSelectLocation}
             onClearSelection={onClearSelection}
           />
@@ -83,9 +93,12 @@ export function FullMap({
             onApply={onApplyDistanceFilter}
           />
   
-          < LocationCard
-            location={selectedLocation}
-          />
+          {selectedPost ? (
+            <PostCard post={selectedPost}/>
+          ) : (
+            <LocationCard location={selectedLocation} />
+          )}
+
         </View>
       </Modal>
     );
@@ -96,6 +109,9 @@ export function FullMap({
     mapRegion,
     locations,
     selectedLocation,
+    posts,
+    selectedPost,
+    onSelectPost,
     onSelectLocation,
     onClearSelection,
   }: {
@@ -103,19 +119,28 @@ export function FullMap({
     mapRegion: Region;
     locations: RecyclingLocations[];
     selectedLocation: RecyclingLocations | null;
-    onSelectLocation: 
-    (location: RecyclingLocations) => void;
+    onSelectLocation: (location: RecyclingLocations) => void;
+    posts: Post[];
+    selectedPost: Post | null;
+    onSelectPost: (post: Post) => void;
     onClearSelection: () => void;
   }) {
     const fullMapRef = useRef<MapView | null>(null);
     const markerPressed = useRef(false);
-    const {
-        handleMarkerPress,
-        handleMapPress,
-      } = useMapPressHandlers(
-        onSelectLocation,
-        onClearSelection
+    const {handleMarkerPress, handleMapPress, markMarkerPressed} = useMapPressHandlers(onSelectLocation, onClearSelection);
+    const handlePostPress = (post: Post) => {
+      markMarkerPressed(); 
+      onSelectPost(post);
+      fullMapRef.current?.animateToRegion(
+        {
+          latitude: Number(post.pickup_location.latitude),
+          longitude: Number(post.pickup_location.longitude),
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        },
+        500
       );
+    };
 
     useEffect(() => {
       if (!isVisible || !selectedLocation) {
@@ -176,18 +201,18 @@ export function FullMap({
     
     return (
       <MapView
-        onMarkerPress={(event) => {
-            const markerId = event.nativeEvent.id;
+        // onMarkerPress={(event) => {
+        //     const markerId = event.nativeEvent.id;
         
-            const location = locations.find(
-            (item) =>
-                String(item.recycling_location_id) === markerId
-            );
+        //     const location = locations.find(
+        //     (item) =>
+        //         String(item.recycling_location_id) === markerId
+        //     );
         
-            if (location) {
-                handleMarkerPress(location);
-            }
-        }}
+        //     if (location) {
+        //         handleMarkerPress(location);
+        //     }
+        // }}
       
         // onMarkerPress={handleMarkerPress}
         ref={fullMapRef}
@@ -202,6 +227,12 @@ export function FullMap({
           selectedLocation={selectedLocation}
           onSelectLocation={handleMarkerPress}
           showSelectedCallout={true}
+        />
+
+        <PostMarkers
+          posts={posts}
+          selectedPost={selectedPost}
+          onSelectPost={handlePostPress}
         />
 
       </MapView>
@@ -242,6 +273,28 @@ function LocationCard({
         )}
   
         <DirectionsButton location={location} />
+      </View>
+    );
+  }
+
+  function PostCard({post}: {post: Post | null;}) {
+    if (!post) {
+      return null;
+    }
+
+    return (
+      <View style={collectorStyles.locationCard}>
+        <Text style={collectorStyles.locationTitle}> Pickup Post </Text>
+
+        <Text style={collectorStyles.locationAddress}>
+          {post.pickup_location.address_line},{" "}
+          {post.pickup_location.city}
+        </Text>
+
+        <Text> Price: ${post.price}</Text>
+        <Text>{post.description}</Text>
+
+        <Text> Notes: {post.pickup_notes}</Text>
       </View>
     );
   }
