@@ -7,9 +7,10 @@ import { RecyclingLocationsService } from './services/recyclingLocation.service'
 import { AuthController } from './controller/auth.controller';
 import { AuthService } from './services/auth.service';
 import { PostExpirationService } from './services/post-expiration.service';
+import { UserController } from './controller/users.controller';
 @Module({
   imports: [],
-  controllers: [AppController, PostController, RecyclingLocationsController, AuthController],
+  controllers: [AppController, PostController, RecyclingLocationsController, AuthController, UserController],
   providers: [AppService, RecyclingLocationsService, AuthService, PostExpirationService],
 })
 export class AppModule {}
