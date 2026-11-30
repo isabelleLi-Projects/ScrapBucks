@@ -8,15 +8,15 @@ import { Image } from "react-native";
 type PostCardProps = {
     post: Post | null;
     onRequestPickup?: (post: Post) => void;
-    isAcceptedPickup: boolean
+    isCollectorView?: boolean
     postNumber?: number;
 };
 
 export function PostCard({
     post,
     onRequestPickup,
-    isAcceptedPickup,
-    postNumber
+    isCollectorView,
+    postNumber,
   }: PostCardProps) {
     if (!post) {
         return;
@@ -25,16 +25,16 @@ export function PostCard({
     return (
     <View
         style={
-          isAcceptedPickup
-            ? collectorStyles.acceptedPickupCard
+          isCollectorView
+            ? collectorStyles.pickupCards
             : collectorStyles.postLocationCard
         }
     >
-       {!isAcceptedPickup && (
+       {!isCollectorView && (
             <Text style={collectorStyles.locationTitle}>Pickup Post </Text>
         )}
 
-        {isAcceptedPickup && (
+        {isCollectorView && (
             <Text style={collectorStyles.locationTitle}>Post #{postNumber} </Text>
         )}
 

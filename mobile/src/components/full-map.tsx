@@ -133,7 +133,7 @@ export function FullMap({
           />
   
           {selectedPost ? (
-            <PostCard post={selectedPost} onRequestPickup={requestPickup} isAcceptedPickup={false}/>
+            <PostCard post={selectedPost} onRequestPickup={requestPickup} isCollectorView={false}/>
     
           ) : (
             <LocationCard location={selectedLocation} />

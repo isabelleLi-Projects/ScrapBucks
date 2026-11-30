@@ -91,6 +91,7 @@ export default function CollectorView() {
   //const handlePostSelect = (post: Post) => {setSelectedPost(post); setSelectedLocation(null);};
 
   const [acceptedPickups, setAcceptedPickups] = useState<Post[]>([]);
+  const [pendingPickups, setPendingPickups] = useState<Post[]>([]);
 
  
   
@@ -180,7 +181,7 @@ export default function CollectorView() {
     }
     async function fetchPickups() {
       try {
-        const url = `${API_URL}/api/posts/accepted/${userId}`
+        const url = `${API_URL}/api/pickup-requests/accepted/${userId}`
         const response = await fetch(url);
   
         if (!response.ok) {
@@ -200,6 +201,37 @@ export default function CollectorView() {
   
     fetchPickups();
   }, [user?.user_id]);
+
+
+  
+  useEffect(() => {
+    const userId = user?.user_id;
+    if (!user?.user_id) {
+      return;
+    }
+    async function fetchPickups() {
+      try {
+        const url = `${API_URL}/api/pickup-requests/pending/${userId}`
+        const response = await fetch(url);
+  
+        if (!response.ok) {
+          throw new Error("Failed to fetch accepted pickups");
+        }
+  
+        const data: Post[] = await response.json();
+  
+        console.log("Pending pickups response:", data);
+  
+        setPendingPickups(data);
+      } catch (error) {
+        console.error("Pending pickups error:", error);
+        setPendingPickups([]);
+      }
+    }
+  
+    fetchPickups();
+  }, [user?.user_id]);
+  
 
   function fitByLocations(locationToFit: RecyclingLocations[]) {
     
@@ -335,14 +367,15 @@ export default function CollectorView() {
         
       />
        
-       
+       <Text style={collectorStyles.title}>
+        Requested Pickups
+      </Text>
+      <PendingPickupList pendingPickups={pendingPickups}/>
 
       <Text style={collectorStyles.title}>
         Accepted Pickups
       </Text>
-
-      <PickupList acceptedPickups={acceptedPickups}/>
-
+      <AcceptedPickupList acceptedPickups={acceptedPickups}/>
     </View>
   );
 }
@@ -557,7 +590,7 @@ function Pickup() {
   );
 }
 
-function PickupList({
+function AcceptedPickupList({
   acceptedPickups,
 }: {
   acceptedPickups: Post[];
@@ -569,7 +602,28 @@ function PickupList({
           <PostCard
             key={post.post_id}
             post={post}
-            isAcceptedPickup={true}
+            isCollectorView={true}
+            postNumber={index + 1}
+          />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function PendingPickupList({
+  pendingPickups,
+}: {
+  pendingPickups: Post[];
+}) {
+  return (
+    <View style={collectorStyles.pickupFrame}>
+      <ScrollView>
+        {pendingPickups.map((post, index) => (
+          <PostCard
+            key={post.post_id}
+            post={post}
+            isCollectorView={true}
             postNumber={index + 1}
           />
         ))}

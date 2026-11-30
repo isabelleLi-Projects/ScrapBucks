@@ -10,17 +10,17 @@ export const collectorStyles = StyleSheet.create({
       height: 200,
       width: "100%",
       borderRadius: 20,
-      marginBottom: 40,
+      marginBottom: 20,
       overflow: "hidden",
     },
     map: {
       flex: 1,
     },
     pickupFrame: {
-      height: 350,
+      height: 150,
       width: "100%",
       borderRadius: 20,
-      marginBottom: 40,
+      marginBottom: 20,
       overflow: "hidden",
       backgroundColor: "#FFFFFF",
     },
@@ -370,9 +370,9 @@ export const collectorStyles = StyleSheet.create({
       resizeMode: "cover",
     },
 
-    acceptedPickupCard: {
+    pickupCards: {
       backgroundColor: "#FFFFFF",
-      paddingVertical: 16,      // Replaces web CSS padding: '8px 12px'
+      paddingVertical: 8,      // Replaces web CSS padding: '8px 12px'
       paddingHorizontal: 20,    // Gives clean left/right padding inside the card
       marginHorizontal: 16,     // Gives equal left and right spacing from screen edges
       marginBottom: 16,         // Adds space between cards in your ScrollView list
