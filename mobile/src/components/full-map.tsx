@@ -8,10 +8,7 @@ import { PostMarkers, RecyclingpMarkers } from "../components/map-markers";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
 import { Post } from "../../../shared/types/post";
 import { useAuth } from "@/contexts/AuthContext";
-import { days } from "../../../shared/types/post";
-import { formatTime } from "../../../shared/types/post";
-import { customerStyles } from "@/styles/customer-styles";
-import { Image } from "react-native";
+import { PostCard } from "./collector-post-card";
 
 
 export function FullMap({
@@ -136,7 +133,8 @@ export function FullMap({
           />
   
           {selectedPost ? (
-            <PostCard post={selectedPost} onRequestPickup={requestPickup}/>
+            <PostCard post={selectedPost} onRequestPickup={requestPickup} isAcceptedPickup={false}/>
+    
           ) : (
             <LocationCard location={selectedLocation} />
           )}
@@ -319,49 +317,6 @@ function LocationCard({
     );
   }
 
-  function PostCard({post, onRequestPickup,}: {post: Post | null;  onRequestPickup: (post: Post) => void;}) {
-    if (!post) {
-      return null;
-    }
-
-    return (
-      <View style={collectorStyles.postLocationCard}>
-        <Text style={collectorStyles.locationTitle}> Pickup Post </Text>
-
-        <Text style={collectorStyles.postText}>
-          {post.pickup_location.address_line},{" "}
-          {post.pickup_location.city},{" "}
-          {post.pickup_location.zip_code}
-        </Text>
-
-        <Text style={collectorStyles.postText} > Price: ${post.price}</Text>
-        <Text style={collectorStyles.postText} >{"\n"+post.description}</Text>
-        <Text style={collectorStyles.postText}>Notes: {post.pickup_notes}</Text>
-        <Text style={collectorStyles.postText}>{"\nPickup times"}</Text>
-        {post.time_slots?.map((slot, index) => {
-          const day = days.find(
-            (day) => day.value === Number(slot.day_of_week)
-          );
-
-          return (
-            <Text key={index} style={collectorStyles.postText}>
-              {day?.label}:{" "}
-              {formatTime(slot.start_time)} to {formatTime(slot.end_time)}
-            </Text>
-          );
-        })}
-
-        <PostDisplay post={post}/>
-        
-        <View style={customerStyles.PostTextBody}>
-          <Button 
-            title="Request Pickup"
-            onPress={() => onRequestPickup(post)}
-          />
-        </View>
-      </View>
-    );
-  }
   
   function DirectionsButton({
     location,
@@ -396,74 +351,4 @@ function LocationCard({
   }
   
   
-  function PostDisplay({ post }: { post: Post }) {
-    const [imageIndex, setImageIndex] = useState(0);
   
-    const photos = post.photos ?? [];
-  
-    function showPreviousImage() {
-      setImageIndex((currentIndex) =>
-        currentIndex === 0 ? photos.length - 1 : currentIndex - 1
-      );
-    }
-  
-    function showNextImage() {
-      setImageIndex((currentIndex) =>
-        currentIndex === photos.length - 1 ? 0 : currentIndex + 1
-      );
-    }
-  
-    if (photos.length === 0) {
-      return (
-        <View style={customerStyles.ImageSection}>
-          <Text>No image available</Text>
-        </View>
-      );
-    }
-  
-    return (
-      <View style={customerStyles.ImageSection}>
-        <Image
-          style={customerStyles.PostImage}
-          source={{ uri: photos[imageIndex] }}
-          resizeMode="cover"
-        />
-  
-        {photos.length > 1 && (
-          <>
-            <Pressable
-              style={[customerStyles.Arrow, customerStyles.LeftArrow]}
-              onPress={showPreviousImage}
-            >
-              <Text style={customerStyles.ArrowText}>‹</Text>
-            </Pressable>
-  
-            <Pressable
-              style={[customerStyles.Arrow, customerStyles.RightArrow]}
-              onPress={showNextImage}
-            >
-              <Text style={customerStyles.ArrowText}>›</Text>
-            </Pressable>
-  
-            <View style={customerStyles.Dots}>
-              {photos.map((_, index) => (
-                <View
-                  key={index}
-                  style={[
-                    customerStyles.Dot,
-                    index === imageIndex && customerStyles.ActiveDot,
-                  ]}
-                />
-              ))}
-            </View>
-          </>
-        )}
-  
-        <View style={customerStyles.InstructionBubble}>
-          <Text style={customerStyles.InstructionText}>
-            {post.delivery_instruction}
-          </Text>
-        </View>
-      </View>
-    );
-  }

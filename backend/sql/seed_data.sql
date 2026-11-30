@@ -11,8 +11,9 @@ VALUES
 -- Posts
 INSERT INTO Posts
 (price, description, address_line, city, state, zip_code,
-  latitude, longitude, pickup_notes, delivery_instruction, post_status, expires_at,
-  has_driver, is_picked_up, posted_by, driver_id)
+ latitude, longitude, pickup_notes, delivery_instruction,
+ post_status, expires_at, has_driver, is_picked_up,
+ posted_by, driver_id)
 VALUES
 (
   15.00,
@@ -26,14 +27,11 @@ VALUES
   'Please pick up near the front door',
   'knock please',
   'active',
-  CONCAT(
-    DATE_ADD(CURDATE(), INTERVAL (6 - WEEKDAY(CURDATE())) DAY),
-    ' 23:59:59'
-  ),
-  TRUE,
+  DATE_ADD(NOW(), INTERVAL 7 DAY),
+  FALSE,
   FALSE,
   1,
-  2
+  NULL
 ),
 (
   25.00,
@@ -66,10 +64,10 @@ VALUES
   'pickup outside',
   'archived',
   DATE_SUB(NOW(), INTERVAL 7 DAY),
-  TRUE,
-  TRUE,
+  FALSE,
+  FALSE,
   3,
-  2
+  NULL
 );
 
 -- Available pickup times
@@ -124,6 +122,28 @@ VALUES
 --   '408-555-0110'
 -- );
 
+-- PickupRequests
+INSERT INTO PickupRequests
+(post_id, collector_id, request_status, created_at)
+VALUES
+(
+  1,
+  1,
+  'accepted',
+  NOW()
+),
+(
+  2,
+  1,
+  'accepted',
+  DATE_SUB(NOW(), INTERVAL 2 HOUR)
+),
+(
+  3,
+  2,
+  'declined',
+  DATE_SUB(NOW(), INTERVAL 1 DAY)
+);
 -- Reviews
 INSERT INTO Reviews
 (title, notes, num_stars, created_by, for_user)

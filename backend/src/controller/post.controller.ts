@@ -358,6 +358,80 @@ export class PostController {
 
     return { message: "Post reactivated successfully" };
   }
+
+  @Get("accepted/:collectorId")
+  async getAcceptedRequests(
+    @Param("collectorId") collectorIdParam: string
+  ) {
+    const collectorId = Number(collectorIdParam);
+
+    if (Number.isNaN(collectorId)) {
+      throw new BadRequestException("Invalid collector ID");
+    }
+
+    const [rows] = await db.query<any[]>(
+      `
+      SELECT
+        pr.request_id,
+        pr.post_id,
+        pr.collector_id,
+        pr.request_status,
+        pr.created_at,
+        p.price,
+        p.description,
+        p.address_line,
+        p.city,
+        p.state,
+        p.zip_code,
+        p.latitude,
+        p.longitude,
+        p.pickup_notes,
+        p.delivery_instruction,
+        p.post_status,
+        p.expires_at,
+    
+        (
+          SELECT JSON_ARRAYAGG(pp.photo_url)
+          FROM PostPhotos pp
+          WHERE pp.post_id = p.post_id
+        ) AS photos
+    
+      FROM PickupRequests pr
+      JOIN Posts p ON pr.post_id = p.post_id
+      WHERE pr.collector_id = ?
+        AND pr.request_status = 'accepted'
+      ORDER BY pr.created_at DESC
+      `,
+      [collectorId]
+    );
+    console.log("Accepted rows from database:", rows);
+    const posts = (rows as any[]).map((row) => ({
+      post_id: row.post_id,
+      price: row.price,
+      description: row.description,
+      pickup_location: {
+        address_line: row.address_line,
+        city: row.city,
+        state: row.state,
+        zip_code: row.zip_code,
+        latitude: Number(row.latitude),
+        longitude: Number(row.longitude),
+      },
+      pickup_notes: row.pickup_notes,
+      time_slots: typeof row.time_slots === "string" ? JSON.parse(row.time_slots) : row.time_slots ?? [],
+      photos: typeof row.photos === "string" ? JSON.parse(row.photos) : row.photos ?? [],
+      delivery_instruction: row.delivery_instruction,
+      pickup_status: row.is_picked_up
+        ? "pickedUp"
+        : row.has_driver
+          ? "driverAccepted"
+          : "findingDriver",
+      post_status: row.post_status,
+      expires_at: row.expires_at
+    }));
+    return posts;
+  }
+
 }
 
 

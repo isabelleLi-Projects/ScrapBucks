@@ -270,6 +270,16 @@ export const collectorStyles = StyleSheet.create({
       fontSize: 15,
       color: "#29445C",
     },
+
+    requestPickupText: {
+      paddingTop: 15,
+      paddingBottom: 15,
+      fontSize: 20,
+      flexDirection: 'column', 
+      display: 'flex',
+      marginTop: 'auto'
+      
+    },
     
     directionsButton: {
       height: 54,
@@ -351,14 +361,7 @@ export const collectorStyles = StyleSheet.create({
       //backgroundColor: "white",
     },
     
-    requestPickupLabel: {
-      paddingTop: 15,
-      fontSize: 20,
-      flexDirection: 'column', 
-      display: 'flex',
-      marginTop: 'auto'
-      
-    },
+    
     postImage: {
       width: "100%",
       height: "60%",
@@ -366,6 +369,25 @@ export const collectorStyles = StyleSheet.create({
       marginTop: 12,
       resizeMode: "cover",
     },
+
+    acceptedPickupCard: {
+      backgroundColor: "#FFFFFF",
+      paddingVertical: 16,      // Replaces web CSS padding: '8px 12px'
+      paddingHorizontal: 20,    // Gives clean left/right padding inside the card
+      marginHorizontal: 16,     // Gives equal left and right spacing from screen edges
+      marginBottom: 16,         // Adds space between cards in your ScrollView list
+      marginTop: 5,
+      borderRadius: 16,         // Matches the rounded look of postLocationCard
+      shadowColor: "#000000",
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.1,
+      shadowRadius: 6,
+      elevation: 4,             // Adds shadow on Android
+    },
+    
     
     
   });

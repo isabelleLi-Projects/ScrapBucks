@@ -14,14 +14,17 @@ import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
 import { Post } from "../../../../shared/types/post";
 import { collectorStyles } from "@/styles/collector-styles";
 import { useFocusEffect } from "expo-router";
-import { ViewTabs } from "../../components/view-tabs";
+import { PostCard } from "@/components/collector-post-card";
+import { useAuth } from "@/contexts/AuthContext";
 
 
 
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 
 export default function CollectorView() {
-  const API_URL = process.env.EXPO_PUBLIC_API_URL;
+  const { user } = useAuth();
+
   const loadPosts = useCallback(async () => {
     try {
       const url = `${API_URL}/api/posts/active`;
@@ -43,6 +46,8 @@ export default function CollectorView() {
       console.error("Error loading posts:", error);
     }
   }, []);
+
+  
 
   useFocusEffect(
     useCallback(() => {
@@ -84,9 +89,13 @@ export default function CollectorView() {
   const clearMapSelection = useCallback(() => {setSelectedLocation(null); setSelectedPost(null);}, []);
   const handleLocationSelect = (location: RecyclingLocations) => {setSelectedLocation(location); setSelectedPost(null);};
   //const handlePostSelect = (post: Post) => {setSelectedPost(post); setSelectedLocation(null);};
+
+  const [acceptedPickups, setAcceptedPickups] = useState<Post[]>([]);
+
  
   
   useEffect(() =>{
+
     async function fetchLocations() {
       try {
         const url = `${API_URL}/recycling-locations`;
@@ -164,6 +173,34 @@ export default function CollectorView() {
     console.log("Selected post:", selectedPost);
   }, [selectedPost]);
 
+  useEffect(() => {
+    const userId = user?.user_id;
+    if (!user?.user_id) {
+      return;
+    }
+    async function fetchPickups() {
+      try {
+        const url = `${API_URL}/api/posts/accepted/${userId}`
+        const response = await fetch(url);
+  
+        if (!response.ok) {
+          throw new Error("Failed to fetch accepted pickups");
+        }
+  
+        const data: Post[] = await response.json();
+  
+        console.log("Accepted pickups response:", data);
+  
+        setAcceptedPickups(data);
+      } catch (error) {
+        console.error("Accepted pickups error:", error);
+        setAcceptedPickups([]);
+      }
+    }
+  
+    fetchPickups();
+  }, [user?.user_id]);
+
   function fitByLocations(locationToFit: RecyclingLocations[]) {
     
     const coordinates = locationToFit.map((location) => ({
@@ -222,7 +259,7 @@ export default function CollectorView() {
       <Text style={collectorStyles.title}>
         Collector
       </Text>
-      <ScrollView showsVerticalScrollIndicator={false}>
+
       <DistanceFilter
         pendingRadius={pendingRadius}
         radiusOptions={radiusOptions}
@@ -303,9 +340,9 @@ export default function CollectorView() {
       <Text style={collectorStyles.title}>
         Accepted Pickups
       </Text>
-      <PickupList />
-      </ScrollView>
-      <ViewTabs />
+
+      <PickupList acceptedPickups={acceptedPickups}/>
+
     </View>
   );
 }
@@ -519,12 +556,23 @@ function Pickup() {
     </View>
   );
 }
-function PickupList() {
+
+function PickupList({
+  acceptedPickups,
+}: {
+  acceptedPickups: Post[];
+}) {
   return (
     <View style={collectorStyles.pickupFrame}>
       <ScrollView>
-        <Pickup />
-        <Pickup />
+        {acceptedPickups.map((post, index) => (
+          <PostCard
+            key={post.post_id}
+            post={post}
+            isAcceptedPickup={true}
+            postNumber={index + 1}
+          />
+        ))}
       </ScrollView>
     </View>
   );
