@@ -60,3 +60,13 @@ export const days = [
   { label: "Saturday", value: 6 },
   { label: "Sunday", value: 7 },
 ];
+
+export function formatTime(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  const period = hours >= 12 ? "PM" : "AM";
+  const hour = hours % 12 || 12;
+
+  return `${hour}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+

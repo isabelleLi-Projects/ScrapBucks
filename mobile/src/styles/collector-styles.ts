@@ -230,6 +230,28 @@ export const collectorStyles = StyleSheet.create({
       shadowRadius: 10,
       elevation: 10,
     },
+
+    postLocationCard: {
+      height: "50%",
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      paddingHorizontal: 24,
+      paddingTop: 24,
+      paddingBottom: 35,
+      borderTopLeftRadius: 30,
+      borderTopRightRadius: 30,
+      backgroundColor: "#FFFFFF",
+      shadowColor: "#000000",
+      shadowOffset: {
+        width: 0,
+        height: -4,
+      },
+      shadowOpacity: 0.15,
+      shadowRadius: 10,
+      elevation: 10,
+    },
     
     locationTitle: {
       fontSize: 22,
@@ -239,8 +261,14 @@ export const collectorStyles = StyleSheet.create({
     
     locationAddress: {
       marginTop: 6,
-      fontSize: 15,
+      fontSize: 17,
       color: "#555555",
+    },
+    
+    postText: {
+      marginTop: 4,
+      fontSize: 15,
+      color: "#29445C",
     },
     
     directionsButton: {
@@ -323,6 +351,21 @@ export const collectorStyles = StyleSheet.create({
       //backgroundColor: "white",
     },
     
+    requestPickupLabel: {
+      paddingTop: 15,
+      fontSize: 20,
+      flexDirection: 'column', 
+      display: 'flex',
+      marginTop: 'auto'
+      
+    },
+    postImage: {
+      width: "100%",
+      height: "60%",
+      borderRadius: 12,
+      marginTop: 12,
+      resizeMode: "cover",
+    },
     
     
   });
