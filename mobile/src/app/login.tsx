@@ -115,7 +115,7 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'height' : undefined}
       > */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <KeyboardAwareScrollView>
+        <KeyboardAwareScrollView >
         {/* <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -233,8 +233,13 @@ export default function LoginScreen() {
                     </Text>
                   </Pressable>
                   <Pressable 
-                    style={[styles.roleOption, selectedRole === "collector" && styles.selectedRole]} 
-                    onPress={() => setSelectedRole('collector')}
+                    style={[styles.roleOption, selectedRole === "collector" && styles.selectedRole]}
+                     
+                    onPress={() =>{
+                        Keyboard.dismiss();
+                        setSelectedRole('collector')
+                      }
+                    }
                   >
                     <Text style={[styles.roleText, selectedRole === "collector" && styles.selectedRoleText]}>
                       Collector
