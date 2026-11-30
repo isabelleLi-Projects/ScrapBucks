@@ -1,4 +1,4 @@
-import { Controller, Post, Body, BadRequestException, NotFoundException, Param, Get } from "@nestjs/common";
+import { Controller, Post, Body, BadRequestException, NotFoundException, Param, Get, Patch } from "@nestjs/common";
 import { db } from "../config/database";
 
 @Controller("api/pickup-requests")
@@ -67,5 +67,54 @@ async getPostRequests(
   );
 
   return rows;
+}
+
+@Patch(":requestId/status")
+async updateRequestStatus(@Param("requestId") requestIdParam: string, @Body("status") status: "accepted" | "declined",) {
+  const requestId = Number(requestIdParam);
+
+  if (!["accepted", "declined"].includes(status)) {
+    throw new BadRequestException("Invalid request status");
+  }
+
+  const [requests] = await db.query<any[]>(
+    `
+    SELECT request_id, post_id, collector_id
+    FROM PickupRequests
+    WHERE request_id = ?
+    `,
+    [requestId],
+  );
+
+  if (requests.length === 0) {
+    throw new NotFoundException("Request not found");
+  }
+
+  const request = requests[0];
+
+  await db.query(
+    `
+    UPDATE PickupRequests
+    SET request_status = ?
+    WHERE request_id = ?
+    `,
+    [status, requestId],
+  );
+
+  if (status === "accepted") {
+    await db.query(
+      `
+      UPDATE Posts
+      SET has_driver = TRUE,
+          driver_id = ?
+      WHERE post_id = ?
+      `,
+      [request.collector_id, request.post_id],
+    );
+  }
+
+  return {
+    message: `Request ${status}`,
+  };
 }
 }

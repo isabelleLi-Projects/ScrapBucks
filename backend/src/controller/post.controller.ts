@@ -6,6 +6,7 @@ import { Controller, Get, Param, BadRequestException, Post, Body, InternalServer
 @Controller("api/posts")
 export class PostController {
 
+  // for the collector view, get active posts to display on map
   @Get("active")
   async getActivePosts() {
     //console.log("GET /api/posts/active was called");
@@ -46,6 +47,7 @@ export class PostController {
     return posts;
   }
 
+  // for customer view, get user's own posts to display
   @Get("user/:userId")
   async getUserPosts(@Param("userId") userIdParam: string) {
     const userId = Number(userIdParam);
@@ -57,8 +59,10 @@ export class PostController {
     const [rows] = await db.query(
       `SELECT p.post_id, p.price, p.description, p.address_line, p.city, p.state, p.zip_code, p.latitude, p.longitude, p.pickup_notes, p.delivery_instruction, p.post_status, p.expires_at, p.has_driver, p.is_picked_up,
         (SELECT JSON_ARRAYAGG(pp.photo_url) FROM PostPhotos pp WHERE pp.post_id = p.post_id) AS photos,
-        (SELECT JSON_ARRAYAGG(JSON_OBJECT('day_of_week', ta.day_of_week, 'start_time', ta.start_time,'end_time', ta.end_time)) FROM TimeAvailable ta WHERE ta.post_id = p.post_id) AS time_slots
+        (SELECT JSON_ARRAYAGG(JSON_OBJECT('day_of_week', ta.day_of_week, 'start_time', ta.start_time,'end_time', ta.end_time)) FROM TimeAvailable ta WHERE ta.post_id = p.post_id) AS time_slots,
+        d.display_name AS driver_name
       FROM Posts p
+        LEFT JOIN Users d ON p.driver_id = d.user_id
       WHERE p.posted_by = ?
       ORDER BY p.post_id DESC`,
       [userId]
@@ -86,13 +90,15 @@ export class PostController {
           ? "driverAccepted"
           : "findingDriver",
       post_status: row.post_status,
-      expires_at: row.expires_at
+      expires_at: row.expires_at,
+      driver_name: row.driver_name ?? null,
     }));
 
     return posts;
   }
 
-  @Get(":postId") // for edit 
+  // for edit post, the info needed to fill out form
+  @Get(":postId") 
   async getPost(@Param("postId") postIdParam: string) {
     const postId = Number(postIdParam);
 

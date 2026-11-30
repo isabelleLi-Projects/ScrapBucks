@@ -103,6 +103,37 @@ useFocusEffect(
     }
   }
 
+  async function updateRequest(requestId: number, status: "accepted" | "declined") {
+    try {
+      const response = await fetch(`${API_URL}/api/pickup-requests/${requestId}/status`,
+        {
+          method: "PATCH",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ status }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to update request");
+      }
+
+      setRequests((currentRequests) =>
+        currentRequests.map((request) =>
+          request.request_id === requestId
+            ? { ...request, request_status: status }
+            : request
+        )
+      );
+
+      if (status === "accepted") {
+        await loadPosts();
+      }
+    } catch (error) {
+      console.error("Error updating request:", error);
+      Alert.alert("Error", "Could not update request.");
+    }
+  }
+
     return (
         <View style={styles.container}>
           <Profile/>
@@ -141,7 +172,10 @@ useFocusEffect(
               </View>
             ) : (
               postsToDisplay.map((post) => (
-                <PostDisplay key={post.post_id} post={post} requests={requests} onArchive={archivePost}/>
+                <PostDisplay key={post.post_id} 
+                  post={post} requests={requests} 
+                  onArchive={archivePost}
+                  onUpdateRequest={updateRequest}/>
               ))
             )}
           </ScrollView>
@@ -150,11 +184,12 @@ useFocusEffect(
     );
 }
 
-function PostDisplay({post, requests, onArchive}: {post: Post; requests: PickupRequest[]; onArchive: (postId: number) => void;}) {
+function PostDisplay({post, requests, onArchive, onUpdateRequest}: {post: Post; requests: PickupRequest[]; onArchive: (postId: number) => void; 
+    onUpdateRequest: (requestId: number, status: "accepted" | "declined") => void;}) {
   console.log("Post ID:", post.post_id, "Requests:",requests);
   const [imageIndex, setImageIndex] = useState(0);
   const router = useRouter();
-  const requestsForPost = requests.filter((request) => request.post_id === post.post_id);
+  const requestsForPost = requests.filter((request) => request.post_id === post.post_id && request.request_status === "pending");
   
   function showPreviousImage() {
     setImageIndex((currentIndex) =>
@@ -180,7 +215,7 @@ function PostDisplay({post, requests, onArchive}: {post: Post; requests: PickupR
 
   return (
     <View style={customerStyles.PostFrame}>
-      {post.post_status !== "archived" && (
+      {post.pickup_status === "findingDriver" && (
         <>
           <Pressable style={customerStyles.moreButton}
             onPress={() => setMenuVisible((visible) => !visible)}
@@ -321,15 +356,45 @@ function PostDisplay({post, requests, onArchive}: {post: Post; requests: PickupR
           </Text>
         </View>
       </View>
+
       {post.post_status !== "archived" ? 
       (<ProgressTracker status={post.pickup_status} />) 
       : <Text style={customerStyles.PostTextBody}>{'\n'}This post is archived.</Text>}
 
       {requestsForPost.map((request) => (
-        <Text key={request.request_id} style={customerStyles.RequestNotification}>
-          {request.collector_name} requested this pickup.
-        </Text>
+        <View key={request.request_id} style={customerStyles.RequestNotification}>
+          <Text style={customerStyles.RequestText}>
+            {request.collector_name} requested this pickup.
+          </Text>
+
+          <Text style={customerStyles.RequestTime}>
+            Requested{" "} {new Date(request.created_at).toLocaleString()}
+          </Text>
+
+          {request.request_status === "pending" && (
+            <View style={customerStyles.RequestButtons}>
+              <Pressable style={customerStyles.AcceptButton}
+                onPress={() => onUpdateRequest(request.request_id, "accepted")}
+              >
+                <Text style={customerStyles.ButtonText}>Accept</Text>
+              </Pressable>
+
+              <Pressable
+                style={customerStyles.RejectButton}
+                onPress={() => onUpdateRequest(request.request_id, "declined")}
+              >
+                <Text style={customerStyles.ButtonText}>Reject</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
       ))}
+
+      {post.pickup_status === "driverAccepted" && (
+        <Text style={customerStyles.DriverMessage}>
+          {post.driver_name ?? "Your driver"} is on their way.
+        </Text>
+      )}
 
       
     </View>
@@ -740,14 +805,58 @@ const customerStyles = StyleSheet.create({
   },
   RequestNotification: {
     marginTop: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    padding: 12,
     borderRadius: 8,
     backgroundColor: "#E8F5E9",
     borderWidth: 1,
     borderColor: "#66BB6A",
-    color: "#236B2A",
-    fontSize: 14,
+  },
+
+  RequestText: {
     fontWeight: "600",
+    color: "#236B2A",
+  },
+
+  RequestTime: {
+    marginTop: 4,
+    fontSize: 12,
+    color: "#666",
+  },
+
+  RequestButtons: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 10,
+  },
+
+  AcceptButton: {
+    flex: 1,
+    padding: 8,
+    borderRadius: 6,
+    alignItems: "center",
+    backgroundColor: "#4CAF50",
+  },
+
+  RejectButton: {
+    flex: 1,
+    padding: 8,
+    borderRadius: 6,
+    alignItems: "center",
+    backgroundColor: "#D9534F",
+  },
+
+  ButtonText: {
+    color: "white",
+    fontWeight: "600",
+  },
+
+  DriverMessage: {
+    marginTop: 10,
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: "#E3F2FD",
+    color: "#1565C0",
+    fontWeight: "600",
+    textAlign: "center",
   },
 });

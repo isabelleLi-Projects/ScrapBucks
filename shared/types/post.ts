@@ -11,6 +11,7 @@ export interface Post {
   pickup_status: PickupStatus;
   post_status: PostStatus;
   expires_at: string;
+  driver_name?: string | null;
 }
 
 export type PickupStatus =
