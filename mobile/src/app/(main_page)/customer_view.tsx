@@ -217,7 +217,7 @@ function PostDisplay({post, requests, onArchive, onUpdateRequest}: {post: Post; 
 
   return (
     <View style={customerStyles.PostFrame}>
-      {post.pickup_status === "findingDriver" && (
+      {post.post_status !== "archived" && (
         <>
           <Pressable style={customerStyles.moreButton}
             onPress={() => setMenuVisible((visible) => !visible)}

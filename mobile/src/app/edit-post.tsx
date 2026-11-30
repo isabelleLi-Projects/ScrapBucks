@@ -6,7 +6,7 @@ import { getCoordinates } from "../utils/location";
 import PostForm, { PostFormData } from "@/components/post-form";
 import { PostStatus } from "../../../shared/types/post";
 
-const API_URL = "http://10.1.10.149:3000"; // get ip with ipconfig getifaddr en0
+const API_URL = process.env.EXPO_PUBLIC_API_URL; // get ip with ipconfig getifaddr en0
 
 export default function EditPost() {
     const router = useRouter();
