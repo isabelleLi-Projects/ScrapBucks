@@ -2,6 +2,9 @@ import { useState} from 'react';
 import { Image, Button, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions, TouchableWithoutFeedback, Keyboard, ScrollView} from 'react-native';
 import {useRouter} from "expo-router";
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useAuth } from '@/contexts/AuthContext';
+import { User } from '@/types/user';
+
 
 
 
@@ -29,8 +32,9 @@ export default function SignUpScreen() {
     const[message, setMessage] = useState('');
 
     const [selectedRole, setSelectedRole] = useState<"customer" | "collector"> ("customer");
+    const { signIn } = useAuth();
 
-    const API_URL = "http://10.0.0.11:3000"
+    const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
     const handleSignup = async () => {
         setPasswordMessage('');
@@ -81,6 +85,13 @@ export default function SignUpScreen() {
           setMessage(data.message || 'Could not create account.');
           return;
         }
+        const loggedInUser: User = {
+          user_id: data.user.id,
+          display_name: data.user.displayName,
+          email: data.user.email,
+          profile_photo: data.user.profile_photo ?? null,
+        };
+        await signIn(loggedInUser);
         if (selectedRole == "customer") {
           router.replace("/customer_view")
         }else {

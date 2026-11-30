@@ -3,12 +3,15 @@ import { useRouter } from "expo-router";
 import { uploadImage } from "../utils/cloudinary"
 import { getCoordinates } from "../utils/location";
 import PostForm, { PostFormData } from "@/components/post-form";
+import { useAuth } from "@/contexts/AuthContext";
 
-const API_URL = "http://10.1.10.149:3000"; // get ip with ipconfig getifaddr en0
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
+//const API_URL = "http://10.1.10.149:3000"; // get ip with ipconfig getifaddr en0
 
 export default function CreatePost() {
     const router = useRouter();
-    const userId = 2;
+     const { user } = useAuth();
+    const userId = user?.user_id; 
 
     async function createPost(formData: PostFormData) {
       const hasPhoto = (formData.existingPhotos?.length ?? 0) > 0 || (formData.imageUris?.length ?? 0) > 0;
@@ -42,6 +45,7 @@ export default function CreatePost() {
         
 
         try {
+            if (!userId) {return;}
             const response = await fetch(
                 `${API_URL}/api/posts/user/${userId}`,
                 {

@@ -6,20 +6,24 @@ import { Post, PickupStatus, days } from "../../../../shared/types/post";
 import { Dropdown } from "react-native-element-dropdown";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ViewTabs } from "../../components/view-tabs";
+import { useAuth } from "@/contexts/AuthContext";
 
-//const API_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
 //const API_URL = "http://localhost:3000";
-const API_URL = "http://10.1.10.149:3000"; // get ip with ipconfig getifaddr en0
+//const API_URL = "http://10.1.10.149:3000"; // get ip with ipconfig getifaddr en0
 // const API_URL = "http://10.0.0.11:3000" // Isabelle's ip
 
 export default function CustomerView() {
   const router = useRouter();
-  const userId = 2;
+  const { user } = useAuth();
+  const userId = user?.user_id; 
+
   const [activeTab, setActiveTab] = useState<"current" | "archived">("current");
   const [posts, setPosts] = useState<Post[]>([]);
   
   const loadPosts = useCallback(async () => {
   try {
+    if (!userId) {return;}
     const url = `${API_URL}/api/posts/user/${userId}`;
 
     console.log("Fetching:", url);
