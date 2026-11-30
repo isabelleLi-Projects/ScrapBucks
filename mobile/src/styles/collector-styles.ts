@@ -17,7 +17,7 @@ export const collectorStyles = StyleSheet.create({
       flex: 1,
     },
     pickupFrame: {
-      height: 150,
+      height: 400,
       width: "100%",
       borderRadius: 20,
       marginBottom: 20,

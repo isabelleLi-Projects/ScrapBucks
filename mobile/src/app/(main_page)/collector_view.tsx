@@ -16,6 +16,7 @@ import { collectorStyles } from "@/styles/collector-styles";
 import { useFocusEffect } from "expo-router";
 import { PostCard } from "@/components/collector-post-card";
 import { useAuth } from "@/contexts/AuthContext";
+import { ViewTabs } from "@/components/view-tabs";
 
 
 
@@ -291,6 +292,7 @@ export default function CollectorView() {
       <Text style={collectorStyles.title}>
         Collector
       </Text>
+      <ScrollView showsVerticalScrollIndicator={false}>
 
       <DistanceFilter
         pendingRadius={pendingRadius}
@@ -376,6 +378,8 @@ export default function CollectorView() {
         Accepted Pickups
       </Text>
       <AcceptedPickupList acceptedPickups={acceptedPickups}/>
+    </ScrollView>
+    <ViewTabs />
     </View>
   );
 }
