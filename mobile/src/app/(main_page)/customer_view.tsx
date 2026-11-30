@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { StyleSheet, View, Image, Text, ScrollView, Pressable, Button, Modal, Alert } from "react-native";
 import { styles } from "../../hooks/styles"
 import { Profile } from "../../components/profile"
-import { Post, PickupStatus, days } from "../../../../shared/types/post";
+import { Post, PickupStatus, days, PickupRequest } from "../../../../shared/types/post";
 import { Dropdown } from "react-native-element-dropdown";
 import { useFocusEffect, useRouter } from "expo-router";
 import { ViewTabs } from "../../components/view-tabs";
@@ -17,9 +17,11 @@ export default function CustomerView() {
   const router = useRouter();
   const { user } = useAuth();
   const userId = user?.user_id; 
+  console.log("Customer user ID:", userId);
 
   const [activeTab, setActiveTab] = useState<"current" | "archived">("current");
   const [posts, setPosts] = useState<Post[]>([]);
+  const [requests, setRequests] = useState<PickupRequest[]>([]);
   
   const loadPosts = useCallback(async () => {
   try {
@@ -44,10 +46,34 @@ export default function CustomerView() {
   }
 }, [userId]);
 
+
+  const loadRequests = useCallback(async () => {
+    if (!userId) {
+      return;
+    }
+
+    try {
+      console.log("Loading requests for:", userId);
+      const response = await fetch(`${API_URL}/api/pickup-requests/user/${userId}`);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch pickup requests");
+      }
+
+      const requestsFromServer: PickupRequest[] = await response.json();
+
+      console.log("Requests loaded:", requestsFromServer);
+      setRequests(requestsFromServer);
+    } catch (error) {
+      console.error("Error loading pickup requests:", error);
+    }
+  }, [userId]);
+
 useFocusEffect(
   useCallback(() => {
     loadPosts();
-  }, [loadPosts])
+    loadRequests();
+  }, [loadPosts, loadRequests])
 );
 
   const currentPosts = posts.filter((post) => post.post_status !== "archived");
@@ -115,7 +141,7 @@ useFocusEffect(
               </View>
             ) : (
               postsToDisplay.map((post) => (
-                <PostDisplay key={post.post_id} post={post} onArchive={archivePost}/>
+                <PostDisplay key={post.post_id} post={post} requests={requests} onArchive={archivePost}/>
               ))
             )}
           </ScrollView>
@@ -124,9 +150,11 @@ useFocusEffect(
     );
 }
 
-function PostDisplay({post, onArchive}: {post: Post; onArchive: (postId: number) => void;}) {
+function PostDisplay({post, requests, onArchive}: {post: Post; requests: PickupRequest[]; onArchive: (postId: number) => void;}) {
+  console.log("Post ID:", post.post_id, "Requests:",requests);
   const [imageIndex, setImageIndex] = useState(0);
   const router = useRouter();
+  const requestsForPost = requests.filter((request) => request.post_id === post.post_id);
   
   function showPreviousImage() {
     setImageIndex((currentIndex) =>
@@ -297,6 +325,13 @@ function PostDisplay({post, onArchive}: {post: Post; onArchive: (postId: number)
       (<ProgressTracker status={post.pickup_status} />) 
       : <Text style={customerStyles.PostTextBody}>{'\n'}This post is archived.</Text>}
 
+      {requestsForPost.map((request) => (
+        <Text key={request.request_id} style={customerStyles.RequestNotification}>
+          {request.collector_name} requested this pickup.
+        </Text>
+      ))}
+
+      
     </View>
   );
 }
@@ -702,5 +737,17 @@ const customerStyles = StyleSheet.create({
     bottom: 0,
     left: 0,
     zIndex: 25,
+  },
+  RequestNotification: {
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: "#E8F5E9",
+    borderWidth: 1,
+    borderColor: "#66BB6A",
+    color: "#236B2A",
+    fontSize: 14,
+    fontWeight: "600",
   },
 });

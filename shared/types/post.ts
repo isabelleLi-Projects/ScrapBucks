@@ -38,6 +38,15 @@ type PickupLocation = {
   longitude: number;
 };
 
+export type PickupRequest = {
+  request_id: number;
+  post_id: number;
+  collector_id: number;
+  request_status: string;
+  created_at: string;
+  collector_name: string;
+};
+
 export type PostStatus = "active" | "expired" | "archived";
 
 

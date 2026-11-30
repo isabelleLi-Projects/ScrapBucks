@@ -1,5 +1,5 @@
 import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
-import {Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
+import {Alert, Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import { useState, useEffect, useRef } from "react";
 import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
 import { collectorStyles } from "@/styles/collector-styles";
@@ -7,6 +7,7 @@ import { DistanceFilter, DistanceFilterPopup } from "./distance-filter";
 import { PostMarkers, RecyclingpMarkers } from "../components/map-markers";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
 import { Post } from "../../../shared/types/post";
+import { useAuth } from "@/contexts/AuthContext";
 
 
 export function FullMap({
@@ -50,9 +51,46 @@ export function FullMap({
     onRadiusChange: (value: number) => void;
     onApplyDistanceFilter: () => void;
   }) {
+    const { user } = useAuth();
+    const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
     function handleClose() {
         onClearSelection();
         onClose();
+    }
+
+    async function requestPickup(post: Post) {
+      if (!user) {
+        Alert.alert("Error", "You must be logged in.");
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_URL}/api/pickup-requests/${post.post_id}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              collectorId: user.user_id,
+            }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          Alert.alert("Request failed", data.message);
+          return;
+        }
+
+        Alert.alert("Success", "Pickup request sent.");
+      } catch (error) {
+        console.error("Request pickup failed:", error);
+        Alert.alert("Error", "Could not connect to the server.");
+      }
     }
     return (
       <Modal
@@ -94,7 +132,7 @@ export function FullMap({
           />
   
           {selectedPost ? (
-            <PostCard post={selectedPost}/>
+            <PostCard post={selectedPost} onRequestPickup={requestPickup}/>
           ) : (
             <LocationCard location={selectedLocation} />
           )}
@@ -277,7 +315,7 @@ function LocationCard({
     );
   }
 
-  function PostCard({post}: {post: Post | null;}) {
+  function PostCard({post, onRequestPickup,}: {post: Post | null;  onRequestPickup: (post: Post) => void;}) {
     if (!post) {
       return null;
     }
@@ -295,6 +333,11 @@ function LocationCard({
         <Text>{post.description}</Text>
 
         <Text> Notes: {post.pickup_notes}</Text>
+
+        <Button
+          title="Request Pickup"
+          onPress={() => onRequestPickup(post)}
+        />
       </View>
     );
   }

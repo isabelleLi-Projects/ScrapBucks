@@ -96,6 +96,19 @@ CREATE TABLE RecyclingLocations (
 
 );
 
+CREATE TABLE PickupRequests (
+  request_id INT AUTO_INCREMENT PRIMARY KEY,
+  post_id INT NOT NULL,
+  collector_id INT NOT NULL,
+  request_status ENUM('pending', 'accepted', 'declined', 'cancelled') NOT NULL DEFAULT 'pending',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
+  FOREIGN KEY (collector_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+
+  UNIQUE (post_id, collector_id)
+);
+
 CREATE TABLE Reviews (
     review_id   INT AUTO_INCREMENT PRIMARY KEY,
     title       VARCHAR(50)        NOT NULL,
