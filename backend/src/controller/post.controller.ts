@@ -11,7 +11,7 @@ export class PostController {
   async getActivePosts() {
     //console.log("GET /api/posts/active was called");
     const [rows] = await db.query(
-      `SELECT p.post_id, p.price, p.description, p.address_line, p.city, p.state, p.zip_code, p.latitude, p.longitude, p.pickup_notes, p.delivery_instruction, p.post_status, p.expires_at, p.has_driver, p.is_picked_up,
+      `SELECT p.post_id, p.price, p.description, p.address_line, p.city, p.state, p.zip_code, p.latitude, p.longitude, p.pickup_notes, p.delivery_instruction, p.post_status, p.expires_at, p.pickup_status,
         (SELECT JSON_ARRAYAGG(pp.photo_url) FROM PostPhotos pp WHERE pp.post_id = p.post_id) AS photos,
         (SELECT JSON_ARRAYAGG(JSON_OBJECT('day_of_week', ta.day_of_week, 'start_time', ta.start_time,'end_time', ta.end_time)) FROM TimeAvailable ta WHERE ta.post_id = p.post_id) AS time_slots
       FROM Posts p
@@ -35,11 +35,7 @@ export class PostController {
       time_slots: typeof row.time_slots === "string" ? JSON.parse(row.time_slots) : row.time_slots ?? [],
       photos: typeof row.photos === "string" ? JSON.parse(row.photos) : row.photos ?? [],
       delivery_instruction: row.delivery_instruction,
-      pickup_status: row.is_picked_up
-        ? "pickedUp"
-        : row.has_driver
-          ? "driverAccepted"
-          : "findingDriver",
+      pickup_status: row.pickup_status,
       post_status: row.post_status,
       expires_at: row.expires_at
     }));
@@ -57,7 +53,7 @@ export class PostController {
     }
 
     const [rows] = await db.query(
-      `SELECT p.post_id, p.price, p.description, p.address_line, p.city, p.state, p.zip_code, p.latitude, p.longitude, p.pickup_notes, p.delivery_instruction, p.post_status, p.expires_at, p.has_driver, p.is_picked_up,
+      `SELECT p.post_id, p.price, p.description, p.address_line, p.city, p.state, p.zip_code, p.latitude, p.longitude, p.pickup_notes, p.delivery_instruction, p.post_status, p.expires_at, p.pickup_status,
         (SELECT JSON_ARRAYAGG(pp.photo_url) FROM PostPhotos pp WHERE pp.post_id = p.post_id) AS photos,
         (SELECT JSON_ARRAYAGG(JSON_OBJECT('day_of_week', ta.day_of_week, 'start_time', ta.start_time,'end_time', ta.end_time)) FROM TimeAvailable ta WHERE ta.post_id = p.post_id) AS time_slots,
         d.display_name AS driver_name
@@ -84,11 +80,7 @@ export class PostController {
       time_slots: typeof row.time_slots === "string" ? JSON.parse(row.time_slots) : row.time_slots ?? [],
       photos: typeof row.photos === "string" ? JSON.parse(row.photos) : row.photos ?? [],
       delivery_instruction: row.delivery_instruction,
-      pickup_status: row.is_picked_up
-        ? "pickedUp"
-        : row.has_driver
-          ? "driverAccepted"
-          : "findingDriver",
+      pickup_status: row.pickup_status,
       post_status: row.post_status,
       expires_at: row.expires_at,
       driver_name: row.driver_name ?? null,
@@ -147,9 +139,9 @@ export class PostController {
       const [postResult] =
         await connection.execute<ResultSetHeader>(
           `INSERT INTO Posts (posted_by, price, description, address_line, city, state, zip_code, latitude, longitude, 
-            pickup_notes, delivery_instruction, post_status, expires_at, has_driver, is_picked_up)
+            pickup_notes, delivery_instruction, post_status, expires_at, pickup_status)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 
-          'active', TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL (6 - WEEKDAY(CURDATE())) DAY),'23:59:59'), false, false)`,
+          'active', TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL (6 - WEEKDAY(CURDATE())) DAY),'23:59:59'), 'finding_driver')`,
           [
             userId, price, description, address_line, city, state,
             zip_code, latitude, longitude, pickup_notes, delivery_instruction
@@ -338,6 +330,15 @@ export class PostController {
       [postId],
     );
 
+    await db.query(
+      `
+      UPDATE PickupRequests
+      SET request_status = 'cancelled'
+      WHERE post_id = ?
+      `,
+      [postId],
+    );
+
     return { message: "Post archived successfully" };
   }
 
@@ -357,6 +358,38 @@ export class PostController {
     );
 
     return { message: "Post reactivated successfully" };
+  }
+
+
+  @Patch(":postId/picked-up")
+  async markPostPickedUp(@Param("postId") postIdParam: string, @Body("driverId") driverId: number,) {
+    const postId = Number(postIdParam);
+
+    if (Number.isNaN(postId) || !driverId) {
+      throw new BadRequestException("Invalid post or driver ID");
+    }
+
+    const [result]: any = await db.query(
+      `
+      UPDATE Posts
+      SET pickup_status = 'pickup_completed'
+      WHERE post_id = ?
+        AND driver_id = ?
+        AND pickup_status = 'driver_accepted'
+        AND post_status = 'active'
+      `,
+      [postId, driverId],
+    );
+
+    if (result.affectedRows === 0) {
+      throw new BadRequestException(
+        "You are not the assigned driver for this post",
+      );
+    }
+
+    return {
+      message: "Post marked as picked up",
+    };
   }
 
 

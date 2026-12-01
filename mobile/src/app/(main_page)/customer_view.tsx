@@ -392,7 +392,7 @@ function PostDisplay({post, requests, onArchive, onUpdateRequest}: {post: Post; 
         </View>
       ))}
 
-      {post.pickup_status === "driverAccepted" && (
+      {post.pickup_status === "driver_accepted" && (
         <Text style={customerStyles.DriverMessage}>
           {post.driver_name ?? "Your driver"} is on their way.
         </Text>
@@ -407,9 +407,9 @@ function PostDisplay({post, requests, onArchive, onUpdateRequest}: {post: Post; 
 
 function ProgressTracker({ status }: { status: PickupStatus }) {
   const steps = [
-    { key: "findingDriver", label: "Finding driver" }, // index 0
-    { key: "driverAccepted", label: "Driver accepted" }, // index 1
-    { key: "pickedUp", label: "Picked up" }, // index 2
+    { key: "finding_driver", label: "Finding driver" }, // index 0
+    { key: "driver_accepted", label: "Driver accepted" }, // index 1
+    { key: "pickup_completed", label: "Picked up" }, // index 2
   ];
 
   const currentStep = steps.findIndex((step) => step.key === status);

@@ -116,7 +116,7 @@ export function PostMarkers({
 }: PostMarkerProps) {
     return (
         <>
-            {posts.filter((post) =>  post.pickup_status === 'findingDriver').map((post) => (
+            {posts.filter((post) =>  post.pickup_status === 'finding_driver').map((post) => (
                 <Marker
                     key={post.post_id}
                     coordinate={{

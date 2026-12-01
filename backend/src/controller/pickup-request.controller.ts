@@ -105,7 +105,7 @@ async updateRequestStatus(@Param("requestId") requestIdParam: string, @Body("sta
     await db.query(
       `
       UPDATE Posts
-      SET has_driver = TRUE,
+      SET pickup_status = 'driver_accepted',
           driver_id = ?
       WHERE post_id = ?
       `,
@@ -147,6 +147,7 @@ async updateRequestStatus(@Param("requestId") requestIdParam: string, @Body("sta
         p.pickup_notes,
         p.delivery_instruction,
         p.post_status,
+        p.pickup_status,
         p.expires_at,
     
         (
@@ -180,11 +181,7 @@ async updateRequestStatus(@Param("requestId") requestIdParam: string, @Body("sta
       time_slots: typeof row.time_slots === "string" ? JSON.parse(row.time_slots) : row.time_slots ?? [],
       photos: typeof row.photos === "string" ? JSON.parse(row.photos) : row.photos ?? [],
       delivery_instruction: row.delivery_instruction,
-      pickup_status: row.is_picked_up
-        ? "pickedUp"
-        : row.has_driver
-          ? "driverAccepted"
-          : "findingDriver",
+      pickup_status: row.pickup_status,
       post_status: row.post_status,
       expires_at: row.expires_at
     }));
@@ -220,6 +217,7 @@ async updateRequestStatus(@Param("requestId") requestIdParam: string, @Body("sta
         p.pickup_notes,
         p.delivery_instruction,
         p.post_status,
+        p.pickup_status,
         p.expires_at,
     
         (
@@ -253,11 +251,7 @@ async updateRequestStatus(@Param("requestId") requestIdParam: string, @Body("sta
       time_slots: typeof row.time_slots === "string" ? JSON.parse(row.time_slots) : row.time_slots ?? [],
       photos: typeof row.photos === "string" ? JSON.parse(row.photos) : row.photos ?? [],
       delivery_instruction: row.delivery_instruction,
-      pickup_status: row.is_picked_up
-        ? "pickedUp"
-        : row.has_driver
-          ? "driverAccepted"
-          : "findingDriver",
+      pickup_status: row.pickup_status,
       post_status: row.post_status,
       expires_at: row.expires_at
     }));

@@ -8,6 +8,7 @@ import { Image } from "react-native";
 type PostCardProps = {
     post: Post | null;
     onRequestPickup?: (post: Post) => void;
+    onMarkPickedUp?: (postId: number) => void;
     isCollectorView?: boolean
     postNumber?: number;
 };
@@ -15,12 +16,20 @@ type PostCardProps = {
 export function PostCard({
     post,
     onRequestPickup,
+    onMarkPickedUp,
     isCollectorView,
     postNumber,
   }: PostCardProps) {
     if (!post) {
         return null;
     }
+
+    console.log("Post card button check:", {
+  postId: post.post_id,
+  pickupStatus: post.pickup_status,
+  isCollectorView,
+  hasMarkFunction: !!onMarkPickedUp,
+});
     const ContentWrapper = isCollectorView ? View : ScrollView;
 
 
@@ -74,17 +83,28 @@ export function PostCard({
 
         <PostDisplay post={post}/>
 
-        {post && onRequestPickup && (
-       <View style={customerStyles.PostTextBody}>
-        <Button 
-            title="Request Pickup"
-            onPress={() => onRequestPickup(post)}
-        />
-        </View>
+        {onRequestPickup && (
+          <View style={customerStyles.PostTextBody}>
+            <Button
+              title="Request Pickup"
+              onPress={() => onRequestPickup(post)}
+            />
+          </View>
         )}
 
-      </ContentWrapper>
+        {isCollectorView &&
+          post.pickup_status === "driver_accepted" &&
+          onMarkPickedUp && (
+            <View style={collectorStyles.pickedUpButtonContainer}>
+              <Button
+                title="Mark as Picked Up"
+                onPress={() => onMarkPickedUp(post.post_id)}
+              />
+            </View>
+          )}
 
+      </ContentWrapper>
+        
       </View>
     );
 

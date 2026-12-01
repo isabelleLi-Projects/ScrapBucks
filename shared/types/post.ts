@@ -15,9 +15,9 @@ export interface Post {
 }
 
 export type PickupStatus =
-  | "findingDriver"
-  | "driverAccepted"
-  | "pickedUp";
+  | "finding_driver"
+  | "driver_accepted"
+  | "pickup_completed";
 
 export type TimeSlot = {
   day_of_week: number;

@@ -1,5 +1,5 @@
 import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
-import {Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
+import {Alert, Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { styles } from "../../hooks/styles";
 import { Profile } from "../../components/profile";
@@ -117,6 +117,40 @@ export default function CollectorView() {
     fetchLocations();
   }, []);
 
+  async function markPickedUp(postId: number) {
+    if (!user) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/api/posts/${postId}/picked-up`,
+        {
+          method: "PATCH",
+          headers: {"Content-Type": "application/json",},
+          body: JSON.stringify({
+            driverId: user.user_id,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message);
+      }
+
+      setPosts((currentPosts) =>
+        currentPosts.map((post) =>
+          post.post_id === postId
+            ? {...post, pickup_status: "pickup_completed",}
+            : post
+        )
+      );
+    } catch (error) {
+      console.error("Error marking post as picked up:", error);
+      Alert.alert("Error", "Could not mark post as picked up.");
+    }
+  }
+
   
   useEffect(() => {
     async function getUserLocation() {
@@ -193,7 +227,11 @@ export default function CollectorView() {
   
         console.log("Accepted pickups response:", data);
   
-        setAcceptedPickups(data);
+        const accepted = data.filter(
+          (post) => post.pickup_status === "driver_accepted"
+        );
+
+        setAcceptedPickups(accepted);
       } catch (error) {
         console.error("Accepted pickups error:", error);
         setAcceptedPickups([]);
@@ -223,7 +261,11 @@ export default function CollectorView() {
   
         console.log("Pending pickups response:", data);
   
-        setPendingPickups(data);
+        const pending = data.filter(
+          (post) => post.pickup_status === "finding_driver"
+        );
+
+        setPendingPickups(pending);
       } catch (error) {
         console.error("Pending pickups error:", error);
         setPendingPickups([]);
@@ -377,7 +419,7 @@ export default function CollectorView() {
       <Text style={collectorStyles.title}>
         Accepted Pickups
       </Text>
-      <AcceptedPickupList acceptedPickups={acceptedPickups}/>
+      <AcceptedPickupList acceptedPickups={acceptedPickups} onMarkPickedUp={markPickedUp}/>
     </ScrollView>
     <ViewTabs />
     </View>
@@ -596,8 +638,10 @@ function Pickup() {
 
 function AcceptedPickupList({
   acceptedPickups,
+  onMarkPickedUp,
 }: {
   acceptedPickups: Post[];
+  onMarkPickedUp: (postId: number) => void;
 }) {
   return (
     <View style={collectorStyles.pickupFrame}>
@@ -608,6 +652,7 @@ function AcceptedPickupList({
             post={post}
             isCollectorView={true}
             postNumber={index + 1}
+            onMarkPickedUp={onMarkPickedUp}
           />
         ))}
       </ScrollView>

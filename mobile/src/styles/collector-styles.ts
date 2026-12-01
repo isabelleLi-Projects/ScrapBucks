@@ -388,6 +388,9 @@ export const collectorStyles = StyleSheet.create({
       elevation: 4,             // Adds shadow on Android
     },
     
-    
-    
+    pickedUpButtonContainer: {
+      marginTop: 12,
+      marginBottom: 8,
+    },
+        
   });
