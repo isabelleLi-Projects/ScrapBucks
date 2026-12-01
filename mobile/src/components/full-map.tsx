@@ -6,9 +6,10 @@ import { collectorStyles } from "@/styles/collector-styles";
 import { DistanceFilter, DistanceFilterPopup } from "./distance-filter";
 import { PostMarkers, RecyclingpMarkers } from "../components/map-markers";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
-import { Post } from "../../../shared/types/post";
+import { Post, PickupLocation } from "../../../shared/types/post";
 import { useAuth } from "@/contexts/AuthContext";
 import { PostCard } from "./collector-post-card";
+import { DirectionsButton } from "./directions-button";
 
 
 export function FullMap({
@@ -135,7 +136,7 @@ export function FullMap({
             onApply={onApplyDistanceFilter}
           />
           {selectedPost ? (
-              <PostCard post={selectedPost} onRequestPickup={requestPickup} isCollectorView={false}/>
+              <PostCard post={selectedPost} onRequestPickup={requestPickup} isCollectorView={false} selectedPost={selectedPost}/>
     
           ) : (
             <LocationCard location={selectedLocation} />
@@ -308,49 +309,20 @@ function LocationCard({
         </Text>
   
         {location && (
+        <>
           <Text style={collectorStyles.locationAddress}>
             {location.recycle_address},{" "}
             {location.city}
           </Text>
+          <DirectionsButton location={location} />
+        </>
         )}
+        
   
-        <DirectionsButton location={location} />
+        
       </View>
     );
   }
 
-  
-  function DirectionsButton({
-    location,
-  }: {
-    location: RecyclingLocations | null;
-  }) {
-    if (!location) { return null;}
-    function openDirections() {
-      if (!location) return;
-  
-      const destination =`${location.latitude},${location.longitude}`;
-  
-      const url =
-        Platform.OS === "ios"
-          ? `http://maps.apple.com/?daddr=${destination}`
-          : `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
-  
-      Linking.openURL(url);
-    }
-  
-    return (
-      <Pressable
-        style={collectorStyles.directionsButton}
-        disabled={!location}
-        onPress={openDirections}
-      >
-        <Text style={collectorStyles.directionsText}>
-          Get directions
-        </Text>
-      </Pressable>
-    );
-  }
-  
   
   

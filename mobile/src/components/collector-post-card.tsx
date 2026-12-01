@@ -4,6 +4,7 @@ import { collectorStyles } from "@/styles/collector-styles";
 import { customerStyles } from "@/styles/customer-styles";
 import { cloneElement, useState } from "react";
 import { Image } from "react-native";
+import { DirectionsButton } from "./directions-button";
 
 type PostCardProps = {
     post: Post | null;
@@ -11,6 +12,7 @@ type PostCardProps = {
     onMarkPickedUp?: (postId: number) => void;
     isCollectorView?: boolean
     postNumber?: number;
+    selectedPost?: Post | null;
 };
 
 export function PostCard({
@@ -19,6 +21,7 @@ export function PostCard({
     onMarkPickedUp,
     isCollectorView,
     postNumber,
+    selectedPost,
   }: PostCardProps) {
     if (!post) {
         return null;
@@ -84,11 +87,12 @@ export function PostCard({
         <PostDisplay post={post}/>
 
         {onRequestPickup && (
-          <View style={customerStyles.PostTextBody}>
+          <View style={collectorStyles.requestPickupBody}>
             <Button
               title="Request Pickup"
               onPress={() => onRequestPickup(post)}
             />
+            <DirectionsButton location={post.pickup_location} />
           </View>
         )}
 
@@ -96,11 +100,19 @@ export function PostCard({
           post.pickup_status === "driver_accepted" &&
           onMarkPickedUp && (
             <View style={collectorStyles.pickedUpButtonContainer}>
+              <DirectionsButton location={post.pickup_location} />
               <Button
                 title="Mark as Picked Up"
                 onPress={() => onMarkPickedUp(post.post_id)}
               />
             </View>
+          )}
+
+        {isCollectorView &&
+          post.pickup_status === "finding_driver" && (
+            <DirectionsButton
+              location={post.pickup_location}
+            />
           )}
 
       </ContentWrapper>

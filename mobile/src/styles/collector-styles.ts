@@ -392,5 +392,12 @@ export const collectorStyles = StyleSheet.create({
       marginTop: 12,
       marginBottom: 8,
     },
+    requestPickupBody: {
+      fontSize: 15,
+      marginBottom: 4,
+      fontWeight: "400",
+      color: "#29445C",
+      // alignItems: "flex-start"
+    }
         
   });

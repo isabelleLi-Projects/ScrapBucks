@@ -17,6 +17,7 @@ import { useFocusEffect } from "expo-router";
 import { PostCard } from "@/components/collector-post-card";
 import { useAuth } from "@/contexts/AuthContext";
 import { ViewTabs } from "@/components/view-tabs";
+import { DirectionsButton } from "@/components/directions-button";
 
 
 
@@ -674,13 +675,16 @@ function PendingPickupList({
     <View style={collectorStyles.pickupFrame}>
       <ScrollView>
         {pendingPickups.map((post, index) => (
-          <PostCard
+          <><PostCard
             key={post.post_id}
             post={post}
             isCollectorView={true}
-            postNumber={index + 1}
-          />
-        ))}
+            postNumber={index + 1} />
+            {/* <DirectionsButton
+              location={post.pickup_location} 
+            /> */}
+        </>
+             ))}
       </ScrollView>
     </View>
   );

@@ -30,7 +30,7 @@ export type PostPhoto = {
   publicId: string;
 };
 
-type PickupLocation = {
+export type PickupLocation = {
   address_line: string;
   city: string;
   state: string;

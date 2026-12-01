@@ -148,6 +148,7 @@ export const customerStyles = StyleSheet.create({
       fontWeight: "400",
       color: "#29445C",
     },
+    
     Dots: {
       position: "absolute",
       bottom: 12,
