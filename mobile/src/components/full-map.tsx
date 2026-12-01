@@ -30,6 +30,7 @@ export function FullMap({
     onCloseDistanceFilter,
     onRadiusChange,
     onApplyDistanceFilter,
+    onPickupRequested,
   }: {
     isVisible: boolean;
     mapRegion: Region;
@@ -51,6 +52,7 @@ export function FullMap({
     onCloseDistanceFilter: () => void;
     onRadiusChange: (value: number) => void;
     onApplyDistanceFilter: () => void;
+    onPickupRequested: () => void | Promise<void>;
   }) {
     const { user } = useAuth();
     const API_URL = process.env.EXPO_PUBLIC_API_URL;
@@ -86,6 +88,7 @@ export function FullMap({
           Alert.alert("Request failed", data.message);
           return;
         }
+        await onPickupRequested();
 
         Alert.alert("Success", "Pickup request sent.");
       } catch (error) {

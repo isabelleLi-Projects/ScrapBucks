@@ -12,7 +12,7 @@ VALUES
 INSERT INTO Posts
 (price, description, address_line, city, state, zip_code,
  latitude, longitude, pickup_notes, delivery_instruction,
- post_status, expires_at, has_driver, is_picked_up,
+ post_status, expires_at,
  posted_by, driver_id)
 VALUES
 (
@@ -28,8 +28,6 @@ VALUES
   'knock please',
   'active',
   DATE_ADD(NOW(), INTERVAL 7 DAY),
-  FALSE,
-  FALSE,
   1,
   NULL
 ),
@@ -46,8 +44,6 @@ VALUES
   'pickup outside',
   'expired',
   DATE_SUB(NOW(), INTERVAL 1 DAY),
-  FALSE,
-  FALSE,
   1,
   NULL
 ),
@@ -64,8 +60,6 @@ VALUES
   'pickup outside',
   'archived',
   DATE_SUB(NOW(), INTERVAL 7 DAY),
-  FALSE,
-  FALSE,
   3,
   NULL
 );

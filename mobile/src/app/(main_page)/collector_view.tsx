@@ -75,6 +75,7 @@ export default function CollectorView() {
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  
   const handlePostMarkerPress = useCallback((post: Post) => {
     console.log("Selected post:", post);
     setSelectedPost(post);
@@ -145,6 +146,10 @@ export default function CollectorView() {
             : post
         )
       );
+      // Remove it from the accepted list immediately
+      setAcceptedPickups((currentPickups) =>
+      currentPickups.filter((post) => post.post_id !== postId)
+    );
     } catch (error) {
       console.error("Error marking post as picked up:", error);
       Alert.alert("Error", "Could not mark post as picked up.");
@@ -209,72 +214,70 @@ export default function CollectorView() {
     console.log("Selected post:", selectedPost);
   }, [selectedPost]);
 
-  useEffect(() => {
-    const userId = user?.user_id;
+  const userId = user?.user_id;
+
+const fetchAcceptedPickups = useCallback(async () => {
+  if (!userId) {
+    return;
+  }
+
+  try {
+    const url = `${API_URL}/api/pickup-requests/accepted/${userId}`;
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch accepted pickups");
+    }
+
+    const data: Post[] = await response.json();
+
+    console.log("Accepted pickups response:", data);
+
+    const accepted = data.filter(
+      (post) => post.pickup_status === "driver_accepted"
+    );
+
+    setAcceptedPickups(accepted);
+  } catch (error) {
+    console.error("Accepted pickups error:", error);
+    setAcceptedPickups([]);
+  }
+}, [userId]);
+
+useEffect(() => {
+  fetchAcceptedPickups();
+}, [fetchAcceptedPickups]);
+
+
+  
+  const fetchPendingPickups = useCallback(async () => {
     if (!user?.user_id) {
       return;
     }
-    async function fetchPickups() {
-      try {
-        const url = `${API_URL}/api/pickup-requests/accepted/${userId}`
-        const response = await fetch(url);
-  
-        if (!response.ok) {
-          throw new Error("Failed to fetch accepted pickups");
-        }
-  
-        const data: Post[] = await response.json();
-  
-        console.log("Accepted pickups response:", data);
-  
-        const accepted = data.filter(
-          (post) => post.pickup_status === "driver_accepted"
-        );
+    try {
+      const url = `${API_URL}/api/pickup-requests/pending/${userId}`
+      const response = await fetch(url);
 
-        setAcceptedPickups(accepted);
-      } catch (error) {
-        console.error("Accepted pickups error:", error);
-        setAcceptedPickups([]);
+      if (!response.ok) {
+        throw new Error("Failed to fetch pending pickups");
       }
+  
+      const data: Post[] = await response.json();
+  
+      const pending = data.filter(
+        (post) => post.pickup_status === "finding_driver"
+      );
+      setPendingPickups(pending);
+  
+    } catch (error) {
+      console.error("Pending pickups error:", error);
+      setPendingPickups([]);
     }
-  
-    fetchPickups();
-  }, [user?.user_id]);
+  },[userId])
 
-
-  
   useEffect(() => {
-    const userId = user?.user_id;
-    if (!user?.user_id) {
-      return;
-    }
-    async function fetchPickups() {
-      try {
-        const url = `${API_URL}/api/pickup-requests/pending/${userId}`
-        const response = await fetch(url);
-  
-        if (!response.ok) {
-          throw new Error("Failed to fetch accepted pickups");
-        }
-  
-        const data: Post[] = await response.json();
-  
-        console.log("Pending pickups response:", data);
-  
-        const pending = data.filter(
-          (post) => post.pickup_status === "finding_driver"
-        );
-
-        setPendingPickups(pending);
-      } catch (error) {
-        console.error("Pending pickups error:", error);
-        setPendingPickups([]);
-      }
-    }
-  
-    fetchPickups();
-  }, [user?.user_id]);
-  
+    fetchPendingPickups();
+  }, [fetchPendingPickups]);
 
   function fitByLocations(locationToFit: RecyclingLocations[]) {
     
@@ -407,7 +410,9 @@ export default function CollectorView() {
           setSelectedRadius(pendingRadius);
           setDistanceModalVisible(false);
           showNearbyLocations(pendingRadius);
+          
         }}
+        onPickupRequested={fetchPendingPickups}
         
       />
        
