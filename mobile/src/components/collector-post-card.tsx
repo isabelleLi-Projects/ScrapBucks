@@ -1,4 +1,4 @@
-import { View, Text, Pressable, Button } from "react-native";
+import { View, Text, Pressable, Button, ScrollView } from "react-native";
 import { days, formatTime, Post } from "../../../shared/types/post";
 import { collectorStyles } from "@/styles/collector-styles";
 import { customerStyles } from "@/styles/customer-styles";
@@ -19,8 +19,10 @@ export function PostCard({
     postNumber,
   }: PostCardProps) {
     if (!post) {
-        return;
+        return null;
     }
+    const ContentWrapper = isCollectorView ? View : ScrollView;
+
 
     return (
     <View
@@ -37,6 +39,15 @@ export function PostCard({
         {isCollectorView && (
             <Text style={collectorStyles.locationTitle}>Post #{postNumber} </Text>
         )}
+        <ContentWrapper
+          style={!isCollectorView ? { maxHeight: 400 } : undefined}
+          contentContainerStyle={
+            !isCollectorView ? { paddingBottom: 16 } : undefined
+          }
+          {...(!isCollectorView && {
+            showsVerticalScrollIndicator: false,
+          })}
+        >
 
             <Text style={collectorStyles.postText}>
             {post.pickup_location.address_line},{" "}
@@ -72,7 +83,8 @@ export function PostCard({
         </View>
         )}
 
-        
+      </ContentWrapper>
+
       </View>
     );
 

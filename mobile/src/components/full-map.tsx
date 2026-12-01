@@ -131,9 +131,8 @@ export function FullMap({
             onPendingRadiusChange={onRadiusChange}
             onApply={onApplyDistanceFilter}
           />
-  
           {selectedPost ? (
-            <PostCard post={selectedPost} onRequestPickup={requestPickup} isCollectorView={false}/>
+              <PostCard post={selectedPost} onRequestPickup={requestPickup} isCollectorView={false}/>
     
           ) : (
             <LocationCard location={selectedLocation} />
