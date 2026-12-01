@@ -122,7 +122,7 @@ export default function EditProfile() {
           <View style={editProfileStyles.Screen}>
               <View style={editProfileStyles.Header}>
               <Pressable onPress={() => router.back()}>
-                  <Text style={editProfileStyles.BackButton}>‹</Text>
+                  <Text style={editProfileStyles.BackButton}>← Back</Text>
               </Pressable>
           
               <Text style={editProfileStyles.HeaderText}>Edit profile</Text>
@@ -221,21 +221,23 @@ const editProfileStyles = StyleSheet.create({
     },
   
     BackButton: {
-      fontSize: 50,
+      fontSize: 15,
       lineHeight: 50,
-      marginHorizontal: 15,
-      color: "#29445C",
-      fontWeight: "300",
+      marginHorizontal: 0,
+      fontWeight: "400",
+      borderRadius: 24,
+      color: "#100b12",
+      
     },
   
     HeaderText: {
-      fontSize: 30,
+      fontSize: 25,
       fontWeight: "500",
       color: "#29445C",
     },
   
     SaveText: {
-      fontSize: 50,
+      fontSize: 15,
       fontWeight: "500",
       color: "#100b12",
     },

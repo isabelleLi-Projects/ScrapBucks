@@ -100,11 +100,11 @@ export function PostCard({
           post.pickup_status === "driver_accepted" &&
           onMarkPickedUp && (
             <View style={collectorStyles.pickedUpButtonContainer}>
-              <DirectionsButton location={post.pickup_location} />
               <Button
                 title="Mark as Picked Up"
                 onPress={() => onMarkPickedUp(post.post_id)}
               />
+              <DirectionsButton location={post.pickup_location} />
             </View>
           )}
 
