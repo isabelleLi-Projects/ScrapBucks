@@ -229,13 +229,6 @@ export const customerStyles = StyleSheet.create({
       backgroundColor: "#DDF3D1",
       borderColor: "#8DBF96",
     },
-  
-    // Checkmark: {
-    //   fontSize: 14,
-    //   fontWeight: "700",
-    //   color: "#29445C",
-    // },
-  
     ProgressLine: {
       flex: 1,
       height: 3,

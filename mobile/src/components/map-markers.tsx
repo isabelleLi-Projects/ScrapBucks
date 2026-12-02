@@ -49,24 +49,9 @@ function RecyclingLocationMarkers({
     // temporary fix 
     const isSelected = selectedLocation != null && String(currentId) === String(selectedId);
   
-    // useEffect(() => {
-    //   if (!isSelected) {
-    //     return;
-    //   }
-    //   const timer = setTimeout(() => {
-    //     markerRef.current?.showCallout();
-    //   }, 300);
-  
-    //   return () => clearTimeout(timer);
-    // }, [isSelected]);
-
-    // useEffect(() => {
-    //     console.log("isSelected changed:", {facility: location.facility_name, currentId, selectedId, isSelected});
-    //   }, [isSelected, currentId, selectedId]);
   
     return (
       <Marker
-        // hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         identifier={String(currentId)}
         ref={markerRef}
         coordinate={{
@@ -87,17 +72,6 @@ function RecyclingLocationMarkers({
             ♻
           </Text>
         </View>
-        {/* custom callout  */}
-        {/* {isSelected && (
-        <Callout>
-            <View>
-                <Text>{location.facility_name}</Text>
-                <Text>
-                {location.recycle_address}, {location.city}, {location.zip_code}
-                </Text>
-            </View>
-        </Callout>
-        )} */}
       </Marker>
     );
   }

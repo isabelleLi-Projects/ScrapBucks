@@ -220,50 +220,14 @@ export function FullMap({
         });
       }
     }, [isVisible, selectedLocation, locations]);
-
-    // function handleMarkerPress(location: RecyclingLocations) {
-    //     markerPressed.current = true;
-    //     onSelectLocation(location);
-    // }
-      
-    // function handleMapPress() {
-    //     // setTimeout(() => {
-    //     //     if (markerPressed.current) {
-    //     //         markerPressed.current = false;
-    //     //         return;
-    //     //     }
-        
-    //     //     onClearSelection();
-    //     // }, 100);
-    //     if(markerPressed.current) {
-    //         markerPressed.current = false;
-    //         return;
-    //     }
-    //     onClearSelection();
-    // }
     
     return (
       <MapView
-        // onMarkerPress={(event) => {
-        //     const markerId = event.nativeEvent.id;
-        
-        //     const location = locations.find(
-        //     (item) =>
-        //         String(item.recycling_location_id) === markerId
-        //     );
-        
-        //     if (location) {
-        //         handleMarkerPress(location);
-        //     }
-        // }}
-      
-        // onMarkerPress={handleMarkerPress}
         ref={fullMapRef}
         style={collectorStyles.map}
         initialRegion={mapRegion}
         showsUserLocation={true}
         onPress={handleMapPress}
-        // onPress={onClearSelection}
       >
         <RecyclingpMarkers
           locations={locations}
@@ -317,9 +281,6 @@ function LocationCard({
           <DirectionsButton location={location} />
         </>
         )}
-        
-  
-        
       </View>
     );
   }

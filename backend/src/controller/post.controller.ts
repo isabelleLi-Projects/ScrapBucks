@@ -9,7 +9,6 @@ export class PostController {
   // for the collector view, get active posts to display on map
   @Get("active")
   async getActivePosts() {
-    //console.log("GET /api/posts/active was called");
     const [rows] = await db.query(
       `SELECT p.post_id, p.price, p.description, p.address_line, p.city, p.state, p.zip_code, p.latitude, p.longitude, p.pickup_notes, p.delivery_instruction, p.post_status, p.expires_at, p.pickup_status,
         (SELECT JSON_ARRAYAGG(pp.photo_url) FROM PostPhotos pp WHERE pp.post_id = p.post_id) AS photos,

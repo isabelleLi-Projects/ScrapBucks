@@ -256,24 +256,6 @@ const editProfileStyles = StyleSheet.create({
       borderColor: "#FFFFFF",
     },
   
-    // CameraButton: {
-    //   position: "absolute",
-    //   right: -70,
-    //   bottom: 2,
-    //   width: 42,
-    //   height: 42,
-    //   borderRadius: 21,
-    //   alignItems: "center",
-    //   justifyContent: "center",
-    //   backgroundColor: "#FFF4C2",
-    //   borderWidth: 2,
-    //   borderColor: "#FFFFFF",
-    //   elevation: 3,
-    // },
-  
-    // CameraText: {
-    //   fontSize: 19,
-    // },
   
     ChangePhotoButton: {
       alignSelf: "center",
