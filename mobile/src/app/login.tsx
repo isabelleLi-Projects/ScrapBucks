@@ -95,7 +95,8 @@ export default function LoginScreen() {
         router.replace("/collector_view")
       }
     }catch (error) {
-      console.error("Error logging in: ", loginMessage)
+      console.error("Error logging in:", error);
+      setLoginMessage("Unable to connect to the server.");
     }
   }
 
