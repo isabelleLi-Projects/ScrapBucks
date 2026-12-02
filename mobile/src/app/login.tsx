@@ -109,22 +109,9 @@ export default function LoginScreen() {
         <View style={[styles.circle, styles.bottomLeftCircle]} />
         <View style={[styles.circle, styles.bottomRightCircle]} />
       </View>
-      
-      {/* <KeyboardAvoidingView
-        style={styles.keyboardContainer}
-        behavior={Platform.OS === 'ios' ? 'height' : undefined}
-      > */}
+
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <KeyboardAwareScrollView >
-        {/* <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-        > */}
-          
-            
-
             <View style={[styles.content,
                 {
                   paddingHorizontal: horizontalPadding,
@@ -257,29 +244,6 @@ export default function LoginScreen() {
                 {loginMessage ? <Text style={styles.loginMessage}>{loginMessage}</Text> : null}
               </View>
 
-              
-              {/* <View style={styles.dividerRow}>
-                <View style={styles.divider} />
-                <Text style={styles.orText}>or</Text>
-                <View style={styles.divider} />
-              </View>
-
-              <Pressable
-                style={styles.googleButton}
-                onPress={() => setMessage('Google sign in selected.')}
-              >
-                <Text style={styles.googleIcon}>×</Text>
-                <Text style={styles.googleText}>Sign in with Google</Text>
-              </Pressable>
-
-              <Pressable
-                style={styles.appleButton}
-                onPress={() => setMessage('Apple sign in selected.')}
-              >
-                <Text style={styles.appleIcon}>●</Text>
-                <Text style={styles.appleText}>Sign in with Apple</Text>
-              </Pressable> */}
-
               <View style={styles.signupRow}>
                 <Text style={styles.signupText}>Don't have an account? </Text>
                 <Pressable onPress={() => router.replace('/signup')}>
@@ -289,8 +253,6 @@ export default function LoginScreen() {
             </View>
           </KeyboardAwareScrollView>
         </TouchableWithoutFeedback>
-          {/* </ScrollView>
-      </KeyboardAvoidingView> */}
     </View>
   );
 }
