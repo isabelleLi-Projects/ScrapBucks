@@ -6,7 +6,7 @@ import { Profile } from "../../components/profile";
 import { distanceInMiles } from "../../utils/radiusCalc"  
 import { RecyclingLocations, RadiusOption } from "../../../types/recyclingLocations";
 import * as Location from "expo-location";
-import { DEFAULT_REGION, DEFAULT_RADIUS_MILES, radiusOptions } from "../../../constants";
+import { DEFAULT_REGION, DEFAULT_RADIUS_MILES, radiusOptions } from "../../constants/map-constants";
 import { RecyclingpMarkers, PostMarkers } from "../../components/map-markers";
 import { DistanceFilter, DistanceFilterPopup } from "../../components/distance-filter";
 import {FullMap} from "../../components/full-map";
