@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { uploadImage } from "../utils/cloudinary"
 import { getCoordinates } from "../utils/location";
 import PostForm, { PostFormData } from "@/components/post-form";
-import { PostStatus } from "../../../shared/types/post";
+import { PostStatus } from "../../types/post";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL; // get ip with ipconfig getifaddr en0
 

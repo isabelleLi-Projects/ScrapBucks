@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { styles } from "../hooks/styles";
 import { Profile } from "./profile";
 import { distanceInMiles } from "../utils/radiusCalc"  
-import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
+import { RecyclingLocations, RadiusOption} from "../../types/recyclingLocations";
 import * as Location from "expo-location";
 import { BlurView } from "expo-blur";
 import Slider from "@react-native-community/slider";

@@ -1,10 +1,10 @@
 import MapView, { Callout, Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
-import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
+import { RecyclingLocations, RadiusOption} from "../../types/recyclingLocations";
 import { View, Text } from "react-native";
 import { collectorStyles } from "@/styles/collector-styles";
 import { useEffect, useRef } from "react";
 import type { ComponentRef } from "react";
-import { Post } from "../../../shared/types/post";
+import { Post } from "../../types/post";
 
 export function RecyclingpMarkers({locations, selectedLocation, onSelectLocation, showSelectedCallout}: {
     locations: RecyclingLocations[]; 

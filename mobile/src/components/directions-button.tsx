@@ -1,7 +1,7 @@
 import { collectorStyles } from "@/styles/collector-styles";
 import { Linking, Platform, Pressable, Text } from "react-native";
-import { PickupLocation } from "../../../shared/types/post";
-import { RecyclingLocations } from "../../../shared/types/recyclingLocations";
+import { PickupLocation } from "../../types/post";
+import { RecyclingLocations } from "../../types/recyclingLocations";
 
 type DirectionsLocation = PickupLocation | RecyclingLocations;
 

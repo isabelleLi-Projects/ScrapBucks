@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { days, PostPhoto, TimeSlot } from "../../../shared/types/post";
+import { days, PostPhoto, TimeSlot } from "../../types/post";
 import { Button, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
 import { router } from "expo-router";
 import { Dropdown } from "react-native-element-dropdown";

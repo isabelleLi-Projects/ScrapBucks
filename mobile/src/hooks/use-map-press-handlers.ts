@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { RecyclingLocations } from "../../../shared/types/recyclingLocations";
+import { RecyclingLocations } from "../../types/recyclingLocations";
 export function useMapPressHandlers(
   onSelectLocation: (location: RecyclingLocations) => void,
   onClearSelection: () => void

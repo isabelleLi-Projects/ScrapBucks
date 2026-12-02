@@ -4,14 +4,14 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { styles } from "../../hooks/styles";
 import { Profile } from "../../components/profile";
 import { distanceInMiles } from "../../utils/radiusCalc"  
-import { RecyclingLocations, RadiusOption } from "../../../../shared/types/recyclingLocations";
+import { RecyclingLocations, RadiusOption } from "../../../types/recyclingLocations";
 import * as Location from "expo-location";
 import { DEFAULT_REGION, DEFAULT_RADIUS_MILES, radiusOptions } from "../../../constants";
 import { RecyclingpMarkers, PostMarkers } from "../../components/map-markers";
 import { DistanceFilter, DistanceFilterPopup } from "../../components/distance-filter";
 import {FullMap} from "../../components/full-map";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
-import { Post } from "../../../../shared/types/post";
+import { Post } from "../../../types/post";
 import { collectorStyles } from "@/styles/collector-styles";
 import { useFocusEffect } from "expo-router";
 import { PostCard } from "@/components/collector-post-card";

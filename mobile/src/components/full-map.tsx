@@ -1,12 +1,12 @@
 import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
 import {Alert, Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import { useState, useEffect, useRef, cloneElement } from "react";
-import { RecyclingLocations, RadiusOption} from "../../../shared/types/recyclingLocations";
+import { RecyclingLocations, RadiusOption} from "../../types/recyclingLocations";
 import { collectorStyles } from "@/styles/collector-styles";
 import { DistanceFilter, DistanceFilterPopup } from "./distance-filter";
 import { PostMarkers, RecyclingpMarkers } from "../components/map-markers";
 import { useMapPressHandlers } from "@/hooks/use-map-press-handlers";
-import { Post, PickupLocation } from "../../../shared/types/post";
+import { Post, PickupLocation } from "../../types/post";
 import { useAuth } from "@/contexts/AuthContext";
 import { PostCard } from "./collector-post-card";
 import { DirectionsButton } from "./directions-button";
