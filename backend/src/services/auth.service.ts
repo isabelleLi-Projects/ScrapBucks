@@ -4,10 +4,12 @@ import { ExistingUser, SingleUser } from "../models/userRow";
 import { LoginDataDto, SignupDataDTO } from "../controller/auth.controller";
 import bcrypt from "bcrypt";
 import { ResultSetHeader } from "mysql2";
-
 @Injectable()
 export class AuthService {
+    // AuthService contains the database and password-handling logic.
     async login(loginDataDto: LoginDataDto) {
+        // Search for a user with the email provided by the client.
+        // The password hash is retrieved so it can be compared with the submitted password.
         const [users] = await db.execute<SingleUser[]>(
             `SELECT user_id, display_name, email, password_hash, profile_photo
             FROM Users

@@ -171,6 +171,7 @@ export class PostController {
         );
       }
 
+      // Commit only after the post and all dependent records are inserted successfully.
       await connection.commit();
 
       return {
@@ -178,6 +179,7 @@ export class PostController {
         post_id: postId,
       };
     } catch (error) {
+      // Remove partial changes if any insert fails.
       await connection.rollback();
 
       console.error("Error creating post:", error);
@@ -197,6 +199,7 @@ export class PostController {
     let removedPublicIds: string[] = [];
 
     try {
+      // Update the post, availability times, and photos as one atomic operation.
       await connection.beginTransaction();
 
       await connection.query(
@@ -289,10 +292,11 @@ export class PostController {
           );
         }
       }
-
+      // Make all updates permanent only after every related operation succeeds.
       await connection.commit();
     
     } catch (error) {
+      // Restore the previous database state if the update fails.
         await connection.rollback();
         throw error;
     } finally {
@@ -320,6 +324,7 @@ export class PostController {
   async archivePost(@Param("postId") postIdParam: string) {
     const postId = Number(postIdParam);
 
+    // Archived posts are hidden from active collector results.
     await db.query(
       `
       UPDATE Posts
@@ -328,7 +333,7 @@ export class PostController {
       `,
       [postId],
     );
-
+    // Archive any pickup requests that are still associated with this post.
     await db.query(
       `
       UPDATE PickupRequests
@@ -344,7 +349,7 @@ export class PostController {
   @Patch(":postId/reactivate")
   async reactivatePost(@Param("postId") postIdParam: string) {
     const postId = Number(postIdParam);
-
+    // Only expired posts can be returned to the active state.
     await db.query(
       `
       UPDATE Posts
@@ -367,7 +372,8 @@ export class PostController {
     if (Number.isNaN(postId) || !driverId) {
       throw new BadRequestException("Invalid post or driver ID");
     }
-
+    
+    // Only the assigned driver can complete an active, accepted pickup.
     const [result]: any = await db.query(
       `
       UPDATE Posts

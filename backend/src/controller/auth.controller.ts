@@ -5,11 +5,12 @@ import { log } from 'console';
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {} // handles this.authService = authService automatically
-
+    // Receives login credentials from the mobile application.
     @Post('login')
     login(@Body() loginDataDto: LoginDataDto) {
         return this.authService.login(loginDataDto);
     }
+    // Receives new-account information and delegates account creation to the service.
     @Post('signup')
     signup(@Body() signupDataDto: SignupDataDTO) {
         return this.authService.signup(signupDataDto);
