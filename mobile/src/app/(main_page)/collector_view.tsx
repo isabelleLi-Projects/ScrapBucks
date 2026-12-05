@@ -1,10 +1,10 @@
-import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
-import {Alert, Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
+import MapView, { Region } from "react-native-maps";
+import {Alert, Pressable, ScrollView, Text, View} from "react-native";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { styles } from "../../hooks/styles";
 import { Profile } from "../../components/profile";
 import { distanceInMiles } from "../../utils/radiusCalc"  
-import { RecyclingLocations, RadiusOption } from "../../../types/recyclingLocations";
+import { RecyclingLocations } from "../../../types/recyclingLocations";
 import * as Location from "expo-location";
 import { DEFAULT_REGION, DEFAULT_RADIUS_MILES, radiusOptions } from "../../constants/map-constants";
 import { RecyclingpMarkers, PostMarkers } from "../../components/map-markers";
@@ -17,7 +17,6 @@ import { useFocusEffect } from "expo-router";
 import { PostCard } from "@/components/collector-post-card";
 import { useAuth } from "@/contexts/AuthContext";
 import { ViewTabs } from "@/components/view-tabs";
-import { DirectionsButton } from "@/components/directions-button";
 
 
 
@@ -341,19 +340,9 @@ useEffect(() => {
       <ScrollView showsVerticalScrollIndicator={false}>
 
       <DistanceFilter
-        pendingRadius={pendingRadius}
-        radiusOptions={radiusOptions}
-        modalVisible={distanceModalVisible}
         onOpen={() => {
           setPendingRadius(selectedRadius);
           setDistanceModalVisible(true);
-        }}
-        onClose={() => setDistanceModalVisible(false)}
-        onPendingRadiusChange={setPendingRadius}
-        onApply={() => {
-          setSelectedRadius(pendingRadius);
-          setDistanceModalVisible(false);
-          showNearbyLocations(pendingRadius);
         }}
       />
       <DistanceFilterPopup
@@ -391,7 +380,6 @@ useEffect(() => {
         selectedLocation={selectedLocation}
         posts={posts}
         selectedPost={selectedPost}
-        selectedRadius={selectedRadius}
         pendingRadius={pendingRadius}
         radiusOptions={radiusOptions}
         modalVisible={distanceModalVisible}
@@ -606,9 +594,6 @@ function PendingPickupList({
             post={post}
             isCollectorView={true}
             postNumber={index + 1} />
-            {/* <DirectionsButton
-              location={post.pickup_location} 
-            /> */}
         </>
              ))}
       </ScrollView>

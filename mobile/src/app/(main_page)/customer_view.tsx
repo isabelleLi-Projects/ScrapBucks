@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useCallback } from "react";
-import { StyleSheet, View, Image, Text, ScrollView, Pressable, Button, Modal, Alert } from "react-native";
+import { useState, useCallback } from "react";
+import { View, Image, Text, ScrollView, Pressable, Button, Alert } from "react-native";
 import { styles } from "../../hooks/styles"
 import { Profile } from "../../components/profile"
 import { Post, PickupStatus, days, PickupRequest } from "../../../types/post";
@@ -11,9 +11,6 @@ import { formatTime } from "../../../types/post";
 import { customerStyles } from "@/styles/customer-styles";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
-//const API_URL = "http://localhost:3000";
-//const API_URL = "http://10.1.10.149:3000"; // get ip with ipconfig getifaddr en0
-// const API_URL = "http://10.0.0.11:3000" // Isabelle's ip
 
 export default function CustomerView() {
   const router = useRouter();

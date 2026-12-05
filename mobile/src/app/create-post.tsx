@@ -6,7 +6,6 @@ import PostForm, { PostFormData } from "@/components/post-form";
 import { useAuth } from "@/contexts/AuthContext";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
-//const API_URL = "http://10.1.10.149:3000"; // get ip with ipconfig getifaddr en0
 
 export default function CreatePost() {
     const router = useRouter();

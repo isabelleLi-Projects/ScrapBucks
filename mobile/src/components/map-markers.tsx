@@ -1,8 +1,8 @@
-import MapView, { Callout, Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
-import { RecyclingLocations, RadiusOption} from "../../types/recyclingLocations";
+import { Marker } from "react-native-maps";
+import { RecyclingLocations} from "../../types/recyclingLocations";
 import { View, Text } from "react-native";
 import { collectorStyles } from "@/styles/collector-styles";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { ComponentRef } from "react";
 import { Post } from "../../types/post";
 

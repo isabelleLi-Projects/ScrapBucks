@@ -2,7 +2,7 @@ import { View, Text, Pressable, Button, ScrollView } from "react-native";
 import { days, formatTime, Post } from "../../types/post";
 import { collectorStyles } from "@/styles/collector-styles";
 import { customerStyles } from "@/styles/customer-styles";
-import { cloneElement, useState } from "react";
+import { useState } from "react";
 import { Image } from "react-native";
 import { DirectionsButton } from "./directions-button";
 

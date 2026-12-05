@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import {ActivityIndicator, Alert, Button, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from "react-native";
+import {ActivityIndicator, Alert} from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { uploadImage } from "../utils/cloudinary"
 import { getCoordinates } from "../utils/location";
 import PostForm, { PostFormData } from "@/components/post-form";
 import { PostStatus } from "../../types/post";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL; // get ip with ipconfig getifaddr en0
+const API_URL = process.env.EXPO_PUBLIC_API_URL; 
 
 export default function EditPost() {
     const router = useRouter();

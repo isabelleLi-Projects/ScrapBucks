@@ -1,25 +1,11 @@
-
-import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
-import {Button, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
-import { useState, useEffect, useRef } from "react";
-import { styles } from "../hooks/styles";
-import { Profile } from "./profile";
-import { distanceInMiles } from "../utils/radiusCalc"  
-import { RecyclingLocations, RadiusOption} from "../../types/recyclingLocations";
-import * as Location from "expo-location";
+import {Modal, Pressable, StyleSheet, Text, View} from "react-native";
+import { RadiusOption} from "../../types/recyclingLocations";
 import { BlurView } from "expo-blur";
 import Slider from "@react-native-community/slider";
 import { collectorStyles } from "@/styles/collector-styles";
-import { DEFAULT_REGION, DEFAULT_RADIUS_MILES, radiusOptions } from "../constants/constants";
 
-export function DistanceFilter({pendingRadius, radiusOptions, modalVisible, onOpen, onClose, onPendingRadiusChange, onApply,}: {
-    pendingRadius: number;
-    radiusOptions: RadiusOption[];
-    modalVisible: boolean;
+export function DistanceFilter({onOpen}: {
     onOpen: () => void;
-    onClose: () => void;
-    onPendingRadiusChange: (value: number) => void;
-    onApply: () => void;
   }) 
   {
     return (
@@ -43,7 +29,7 @@ export function DistanceFilter({pendingRadius, radiusOptions, modalVisible, onOp
     );
   }
 
-  export function DistanceFilterPopup({modalVisible, radiusOptions, onOpen, onClose, pendingRadius, onPendingRadiusChange, onApply,}: {
+  export function DistanceFilterPopup({modalVisible, radiusOptions, onClose, pendingRadius, onPendingRadiusChange, onApply,}: {
     modalVisible: boolean;
     radiusOptions: RadiusOption[];
     onOpen: () => void;
