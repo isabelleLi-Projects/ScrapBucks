@@ -2,8 +2,7 @@ import dotenv from "dotenv";
 dotenv.config({ override: true });
 import { upsertRecyclingLocation, deactivateMissingLocations } from "../data-access/recyclingLocation.data";
 import { RecyclingLocation } from "../models/recyclingLocation.model";
-import { CalRecycleFeature, CalRecycleResponse } from "../models/calRecycle.model";
-// import { startCalRecycleSyncJob } from "../jobs/calRecycleSync.job";
+import { CalRecycleFeature } from "../models/calRecycle.model";
 
 // updates the database
 export async function synchronizeCalRecycleCRVLocations(): Promise<void> {

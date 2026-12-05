@@ -1,6 +1,5 @@
 import { Body, Post, Controller } from '@nestjs/common';
 import { AuthService } from '../services/auth.service';
-import { log } from 'console';
 
 @Controller('auth')
 export class AuthController {
